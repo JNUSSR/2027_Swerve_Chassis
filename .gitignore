@@ -1,0 +1,7 @@
+build
+mx.scratch
+!.settings
+.idea/
+.vscode/
+.DS_Store
+*.user
