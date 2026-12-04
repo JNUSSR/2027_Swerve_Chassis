@@ -119,6 +119,7 @@ int main(void)
   MX_CORDIC_Init();
   MX_OCTOSPI2_Init();
   MX_TIM4_Init();
+  MX_USB_DEVICE_Init();
   /* Init scheduler */
   osKernelInitialize();  /* Call init function for freertos objects (in cmsis_os2.c) */
   MX_FREERTOS_Init();

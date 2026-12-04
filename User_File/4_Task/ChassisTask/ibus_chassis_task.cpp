@@ -6,6 +6,7 @@
 #include "2_Device/Motor/Motor_DM/dvc_motor_dm.h"
 #include "3_Module/Chassis/ibus_chassis_control.h"
 #include "3_Module/Chassis/swerve_runtime.h"
+#include "5_Protocol/pi_velocity_command.h"
 
 extern FDCAN_HandleTypeDef hfdcan2;
 volatile ChassisDebugStatus g_chassis_debug{};
@@ -52,6 +53,7 @@ bool prepared_dm = false;
 uint32_t prepared_at = 0;
 uint32_t sent_enter_at = 0;
 uint32_t sent_enter_sequence[4]{};
+bool pi_command_selected = false;
 
 chassis::Feedback ReadFeedback()
 {
@@ -136,6 +138,8 @@ void ControlCycle()
     // Read time after the snapshots: an RX interrupt may advance HAL tick while
     // copying them; subtracting such a newer timestamp would look like a timeout.
     const uint32_t now = HAL_GetTick();
+    const auto pi_command = PiCommand_GetSnapshot(now);
+    if (pi_command.has_frame) pi_command_selected = true;
     const auto before = control.GetState();
     // A queued tick is not a license to fast-forward a fixed-step model.
     const uint32_t mask = __get_PRIMASK();
@@ -154,6 +158,17 @@ void ControlCycle()
     }
     else if (missed_tick && before != chassis::State::Disabled)
         control.Stop(chassis::StopReason::TimingOverrun);
+    else if (pi_command_selected)
+    {
+        chassis::RemoteCommand command{};
+        command.valid = pi_command.online;
+        command.switch_on = pi_command.armed;
+        command.neutral = pi_command.twist[0] == 0.0f && pi_command.twist[1] == 0.0f &&
+            pi_command.twist[2] == 0.0f;
+        command.gear = 2;
+        for (unsigned i = 0; i < 3; ++i) command.twist[i] = pi_command.twist[i];
+        control.Update(command, pi_command.online, feedback, now);
+    }
     else
         control.Update(remote, feedback, now);
 
@@ -218,7 +233,7 @@ void ControlCycle()
         static_cast<uint32_t>(control.GetState());
     g_chassis_debug.stop_reason = static_cast<uint32_t>(control.GetStopReason());
     g_chassis_debug.enable_count = control.GetEnableCount();
-    g_chassis_debug.ibus_frame_count = remote.frame_count;
+    g_chassis_debug.ibus_frame_count = pi_command_selected ? pi_command.frame_count : remote.frame_count;
     g_chassis_debug.swa = remote.channels[6];
     g_chassis_debug.gear = control.GetCommand().gear;
     g_chassis_debug.saw_off = control.SawOff();

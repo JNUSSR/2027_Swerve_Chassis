@@ -92,8 +92,14 @@ void IbusChassisControl::Stop(StopReason reason)
 
 void IbusChassisControl::Update(const ibus::Snapshot &remote, const Feedback &feedback, uint32_t now)
 {
-    command_ = DecodeRemote(remote);
-    if (!remote.has_frame || !remote.online)
+    Update(DecodeRemote(remote), remote.has_frame && remote.online, feedback, now);
+}
+
+void IbusChassisControl::Update(const RemoteCommand &command, bool source_online,
+    const Feedback &feedback, uint32_t now)
+{
+    command_ = command;
+    if (!source_online)
     {
         Stop(StopReason::RemoteOffline);
         return;

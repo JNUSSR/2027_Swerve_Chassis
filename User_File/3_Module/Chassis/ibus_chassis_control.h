@@ -53,6 +53,7 @@ class IbusChassisControl
 {
 public:
     void Update(const ibus::Snapshot &remote, const Feedback &feedback, uint32_t now);
+    void Update(const RemoteCommand &command, bool source_online, const Feedback &feedback, uint32_t now);
     void Stop(StopReason reason);
     State GetState() const { return state_; }
     StopReason GetStopReason() const { return reason_; }

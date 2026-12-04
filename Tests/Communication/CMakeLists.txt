@@ -42,6 +42,22 @@ endif()
 add_test(NAME chassis_tests COMMAND chassis_tests)
 set_tests_properties(chassis_tests PROPERTIES TIMEOUT 15)
 
+add_executable(pi_velocity_command_tests
+    pi_velocity_command_tests.cpp
+    ${REPO_ROOT}/User_File/5_Protocol/pi_velocity_command.cpp
+    ${REPO_ROOT}/User_File/3_Module/Chassis/ibus_chassis_control.cpp
+    ${REPO_ROOT}/User_File/5_Protocol/IBus/ibus.cpp
+)
+target_include_directories(pi_velocity_command_tests PRIVATE ${REPO_ROOT}/User_File)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(pi_velocity_command_tests PRIVATE -Wall -Wextra)
+endif()
+if(MINGW)
+    target_link_options(pi_velocity_command_tests PRIVATE -static)
+endif()
+add_test(NAME pi_velocity_command_tests COMMAND pi_velocity_command_tests)
+set_tests_properties(pi_velocity_command_tests PROPERTIES TIMEOUT 15)
+
 add_executable(xcp_byte_queue_tests xcp_byte_queue_tests.cpp)
 target_include_directories(xcp_byte_queue_tests PRIVATE ${REPO_ROOT}/User_File)
 if(MINGW)
