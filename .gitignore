@@ -5,3 +5,6 @@ mx.scratch
 .vscode/
 .DS_Store
 *.user
+
+__pycache__/
+*.py[cod]
