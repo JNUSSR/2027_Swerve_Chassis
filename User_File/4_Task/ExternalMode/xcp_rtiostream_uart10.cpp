@@ -14,7 +14,15 @@ namespace
 constexpr int kStreamId = 10;
 constexpr size_t kRxQueueCapacity = 4096U;
 
+#if defined(__arm__) && !defined(XCP_PLATFORM_HOST_TEST)
+#define XCP_UART_D1_BSS __attribute__((section(".bss.ram_d1_bss")))
+#else
+#define XCP_UART_D1_BSS
+#endif
+
+XCP_UART_D1_BSS
 XcpByteQueue<kRxQueueCapacity> rxQueue;
+XCP_UART_D1_BSS
 XcpByteQueue<XCP_UART_TX_QUEUE_CAPACITY> txQueue;
 alignas(32) __attribute__((section(".ram_d2")))
 uint8_t txDmaBuffer[XCP_UART_TX_DMA_CHUNK_SIZE];

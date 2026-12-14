@@ -42,6 +42,12 @@ struct ChassisDebugStatus
     uint32_t enable_count;
     uint32_t tick_overruns;
     uint32_t can_tx_failures;
+    uint32_t step_max_us;
+    uint32_t extmode_event_max_us;
+    uint32_t cycle_max_us;
+    uint32_t extmode_event_errors;
+    uint32_t xcp_recovery_count;
+    uint32_t xcp_ready;
     uint32_t ibus_frame_count;
     uint32_t motor_age_ms[8];
     uint16_t swa;

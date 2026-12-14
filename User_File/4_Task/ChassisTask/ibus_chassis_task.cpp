@@ -2,12 +2,17 @@
 #include "cmsis_os2.h"
 #include "main.h"
 #include "2_Device/Remote/IBus/ibus_uart.h"
+#include "2_Device/BSP/BMI088/bsp_bmi088.h"
 #include "2_Device/Motor/Motor_DJI/dvc_motor_dji.h"
 #include "2_Device/Motor/Motor_DM/dvc_motor_dm.h"
 #include "3_Module/Chassis/ibus_chassis_control.h"
 #include "3_Module/Chassis/swerve_runtime.h"
+#if defined(ENABLE_XCP) && ENABLE_XCP
+#include "4_Task/ExternalMode/xcp_chassis_bridge.h"
+#endif
 
 extern FDCAN_HandleTypeDef hfdcan2;
+SwerveController SwerveControl_Obj;
 volatile ChassisDebugStatus g_chassis_debug{};
 
 namespace
@@ -35,7 +40,7 @@ public:
 Class_Motor_DJI_C620 drive[4];
 SteeringMotor steer[4];
 chassis::IbusChassisControl control;
-chassis::SwerveRuntime runtime;
+chassis::SwerveRuntime runtime(SwerveControl_Obj);
 chassis::Feedback isr_feedback;
 osSemaphoreId_t tick_semaphore = nullptr;
 volatile bool initialized = false;
@@ -52,6 +57,18 @@ bool prepared_dm = false;
 uint32_t prepared_at = 0;
 uint32_t sent_enter_at = 0;
 uint32_t sent_enter_sequence[4]{};
+
+uint32_t ElapsedMicroseconds(uint32_t start, uint32_t end)
+{
+    const uint32_t cycles = end - start;
+    return SystemCoreClock == 0U ? 0U :
+        static_cast<uint32_t>((static_cast<uint64_t>(cycles) * 1000000ULL) / SystemCoreClock);
+}
+
+void UpdateMaximum(volatile uint32_t &destination, uint32_t value)
+{
+    if (value > destination) destination = value;
+}
 
 chassis::Feedback ReadFeedback()
 {
@@ -86,7 +103,6 @@ void AbortQueuedCommands()
 void SendDisabled(uint32_t now, bool just_stopped)
 {
     ZeroDrive();
-    runtime.Stop();
     prepared_dm = false;
     if (just_stopped)
     {
@@ -131,6 +147,7 @@ void SendAcquisition(const chassis::Feedback &feedback, uint32_t now)
 
 void ControlCycle()
 {
+    const uint32_t cycleStart = DWT->CYCCNT;
     const auto feedback = ReadFeedback();
     const auto remote = IBus_GetSnapshot();
     // Read time after the snapshots: an RX interrupt may advance HAL tick while
@@ -158,27 +175,49 @@ void ControlCycle()
         control.Update(remote, feedback, now);
 
     auto state = control.GetState();
-    bool drive_feedback_used = false;
     if (state == chassis::State::Acquiring && before != state)
     {
         prepared_dm = false;
         for (unsigned i = 0; i < 4; ++i) sent_enter_sequence[i] = feedback.rx_sequence[i + 4];
     }
+
+    const Struct_BMI088_Attitude attitude = BSP_BMI088.Get_Attitude();
+    chassis::SwerveRuntime::Input input{};
+    input.Chassis_Input_Bus_enable = state == chassis::State::Controlling;
+    input.Chassis_Input_Bus_yaw = attitude.euler.yaw;
+    input.Chassis_Input_Bus_gyro_z = attitude.gyro.z - attitude.gyro_bias.z;
     if (state == chassis::State::Controlling)
-    {
-        if (before != state) runtime.Reset();
-        drive_feedback_used = runtime.IsHomed();
-        chassis::SwerveRuntime::Input input{};
         for (unsigned i = 0; i < 3; ++i)
             input.Chassis_Input_Bus_twist[i] = control.GetCommand().twist[i];
-        for (unsigned i = 0; i < 4; ++i)
-        {
-            input.Chassis_Input_Bus_dm_pos[i] = feedback.dm_position[i];
-            input.Chassis_Input_Bus_dji_vel[i] = feedback.wheel_omega[i] * chassis::kDriveGearRatio;
-        }
-        if (!runtime.Step(input))
-            control.Stop(chassis::StopReason::InvalidModelOutput);
-        else if (!ReserveTx(send_phase % 5U < 4U ? 2U : 1U))
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        input.Chassis_Input_Bus_dm_pos[i] = feedback.dm_position[i];
+        input.Chassis_Input_Bus_dji_vel[i] =
+            feedback.wheel_omega[i] * chassis::kDriveGearRatio;
+    }
+
+    const bool drive_feedback_used =
+        state == chassis::State::Controlling && runtime.IsHomed();
+    const double extmodeTime = SwerveControl_Obj.getRTM()->Timing.taskTime0;
+    const uint32_t stepStart = DWT->CYCCNT;
+    const bool modelStepOk = runtime.Step(input);
+    UpdateMaximum(g_chassis_debug.step_max_us,
+                  ElapsedMicroseconds(stepStart, DWT->CYCCNT));
+#if defined(ENABLE_XCP) && ENABLE_XCP
+    XcpChassisBridge_OnStep(extmodeTime);
+#else
+    (void)extmodeTime;
+#endif
+    state = control.GetState();
+    if (state == chassis::State::Controlling && !modelStepOk)
+    {
+        control.Stop(chassis::StopReason::InvalidModelOutput);
+        state = control.GetState();
+    }
+
+    if (state == chassis::State::Controlling)
+    {
+        if (!ReserveTx(send_phase % 5U < 4U ? 2U : 1U))
         {
             ++g_chassis_debug.can_tx_failures;
             control.Stop(chassis::StopReason::CanTxFault);
@@ -237,6 +276,8 @@ void ControlCycle()
     }
     previous_state = control.GetState();
     ++send_phase;
+    UpdateMaximum(g_chassis_debug.cycle_max_us,
+                  ElapsedMicroseconds(cycleStart, DWT->CYCCNT));
 }
 } // namespace
 
@@ -269,6 +310,8 @@ void Chassis_CAN_Rx_Dispatch(FDCAN_HandleTypeDef *hfdcan, FDCAN_RxHeaderTypeDef 
 void Chassis_Task_Init(void)
 {
     if (initialized) return;
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     tick_semaphore = osSemaphoreNew(1, 0, nullptr);
     if (tick_semaphore == nullptr) { Error_Handler(); return; }
     for (unsigned i = 0; i < 4; ++i)
@@ -278,7 +321,11 @@ void Chassis_Task_Init(void)
         steer[i].Init(&hfdcan2, static_cast<uint8_t>(5 + i), static_cast<uint8_t>(5 + i),
             Motor_DM_Control_Method_NORMAL_MIT, 12.5f, 45.0f, 3.0f, 0.0f);
     }
+    runtime.Initialize();
     ZeroDrive();
+#if defined(ENABLE_XCP) && ENABLE_XCP
+    XcpChassisBridge_Start(SwerveControl_Obj);
+#endif
     initialized = true;
 }
 

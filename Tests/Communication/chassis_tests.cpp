@@ -1,10 +1,11 @@
 #include "3_Module/Chassis/ibus_chassis_control.h"
 #include "3_Module/Chassis/swerve_runtime.h"
+
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <limits>
 #include <initializer_list>
+#include <limits>
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "line %d: %s\n", __LINE__, #x); std::exit(1); } } while (0)
 
@@ -42,7 +43,6 @@ static void Enable(chassis::IbusChassisControl &control, uint32_t now)
     CHECK(control.GetState() == chassis::State::Disabled);
     control.Update(Remote(true), Healthy(now + 200), now + 200);
     CHECK(control.GetState() == chassis::State::Acquiring);
-    // A feedback received before acquisition cannot acknowledge the new enable.
     control.Update(Remote(true), Healthy(now + 201), now + 201);
     CHECK(control.GetState() == chassis::State::Acquiring);
     control.Update(Remote(true), Healthy(now + 202, 2), now + 202);
@@ -85,7 +85,7 @@ static void TestMapping()
     remote.channels[0] = 0;
     CHECK(!chassis::DecodeRemote(remote).valid);
     remote = Remote(true);
-    remote.channels[2] = 0; // Unused throttle/knobs do not inhibit the chassis.
+    remote.channels[2] = 0;
     remote.channels[4] = 65535;
     CHECK(chassis::DecodeRemote(remote).valid);
     remote.channels[6] = 1500;
@@ -99,8 +99,6 @@ static void TestMapping()
 
 static void TestCombinedSpeedLimit()
 {
-    // Independently reconstruct all four physical wheel velocities. Exercise
-    // diagonal translation plus both rotation directions in every speed gear.
     const float expected_linear[3] = {0.6f, 1.2f, 2.0f};
     const float expected_yaw[3] = {1.0f, 2.0f, 3.0f};
     for (unsigned gear = 0; gear < 3; ++gear)
@@ -130,7 +128,6 @@ static void TestCombinedSpeedLimit()
             CHECK(shaft_speed <= 800.0);
         }
     }
-    // Diagonal stick input must not turn a 2 m/s gear into 2.83 m/s.
     auto diagonal = Remote(true);
     diagonal.channels[8] = 2000;
     diagonal.channels[0] = 1000;
@@ -139,7 +136,6 @@ static void TestCombinedSpeedLimit()
     CHECK(std::fabs(std::hypot(command.twist[0], command.twist[1]) - 2.0f) < 1e-6f);
     CHECK(command.twist[0] == command.twist[1]);
 
-    // A saturated combined command preserves its translation/yaw proportion.
     auto mixed = Remote(true);
     mixed.channels[8] = 2000;
     mixed.channels[1] = 2000;
@@ -162,7 +158,6 @@ static void TestEnableAndFaults()
     control.Update(Remote(true), missing, 603);
     CHECK(control.GetState() == chassis::State::Disabled);
     CHECK(control.GetStopReason() == chassis::StopReason::MotorOffline);
-    // Power comes back while SWA remains ON: absolutely no automatic reenable.
     control.Update(Remote(true), Healthy(900, 4), 900);
     control.Update(Remote(true), Healthy(1500, 5), 1500);
     CHECK(control.GetState() == chassis::State::Disabled);
@@ -174,7 +169,6 @@ static void TestEnableAndFaults()
     control.Update(Remote(true), Healthy(2000), 2000);
     CHECK(control.GetState() == chassis::State::Disabled);
     Enable(control, 2100);
-    // Receiver's RF failsafe keeps sending, but SWA=1000 disables immediately.
     control.Update(Remote(false), Healthy(2303), 2303);
     CHECK(control.GetState() == chassis::State::Disabled);
     Enable(control, 2400);
@@ -217,9 +211,10 @@ static void TestEnableAndFaults()
     CHECK(wrap.GetEnableCount() == 1);
 }
 
-static void SameOutput(const chassis::SwerveRuntime::Output &a, const chassis::SwerveRuntime::Output &b)
+static void SameOutput(const chassis::SwerveRuntime::Output &a,
+                       const chassis::SwerveRuntime::Output &b)
 {
-    // Compare observable values; do not inspect private state or object padding.
+    CHECK(a.Chassis_Output_Bus_ready == b.Chassis_Output_Bus_ready);
     for (unsigned i = 0; i < 4; ++i)
     {
         CHECK(a.Chassis_Output_Bus_dji_current[i] == b.Chassis_Output_Bus_dji_current[i]);
@@ -230,72 +225,170 @@ static void SameOutput(const chassis::SwerveRuntime::Output &a, const chassis::S
     }
 }
 
-static void TestResetAndHoming()
+static void CheckDisabledOutput(const chassis::SwerveRuntime::Output &output)
+{
+    CHECK(!output.Chassis_Output_Bus_ready);
+    for (float value : output.Chassis_Output_Bus_dji_current) CHECK(value == 0.0F);
+    for (float value : output.Chassis_Output_Bus_dm_p_cmd) CHECK(value == 0.0F);
+    for (float value : output.Chassis_Output_Bus_dm_v_des) CHECK(value == 0.0F);
+    for (float value : output.Chassis_Output_Bus_dm_kp) CHECK(value == 0.0F);
+    for (float value : output.Chassis_Output_Bus_dm_kd) CHECK(value == 0.0F);
+}
+
+static void TestGeneratedRuntime()
 {
     using Runtime = chassis::SwerveRuntime;
-    Runtime dirty;
-    dirty.Reset();
+    SwerveController dirtyController;
+    SwerveController freshController;
+    Runtime dirty(dirtyController);
+    Runtime fresh(freshController);
+    CHECK(!dirty.Step(Runtime::Input{}));
+    dirty.Initialize();
+    fresh.Initialize();
+
     Runtime::Input input{};
-    for (unsigned i = 0; i < 4; ++i)
-        input.Chassis_Input_Bus_dm_pos[i] = SwerveControlCodeGen_ste_ConstP.SteeringOffset_Value[i];
+    input.Chassis_Input_Bus_yaw = std::numeric_limits<float>::quiet_NaN();
+    input.Chassis_Input_Bus_gyro_z = std::numeric_limits<float>::infinity();
+    input.Chassis_Input_Bus_dm_pos[0] = std::numeric_limits<float>::quiet_NaN();
+    input.Chassis_Input_Bus_dji_vel[0] = std::numeric_limits<float>::infinity();
     CHECK(dirty.Step(input));
     CHECK(!dirty.IsHomed());
-    for (unsigned step = 0; step < 49; ++step)
+    CheckDisabledOutput(dirty.GetOutput());
+
+    input = Runtime::Input{};
+    input.Chassis_Input_Bus_enable = true;
+    for (unsigned step = 0; step < 2000 && !dirty.IsHomed(); ++step)
     {
         CHECK(dirty.Step(input));
-        CHECK(!dirty.IsHomed());
-        for (float current : dirty.GetOutput().Chassis_Output_Bus_dji_current) CHECK(current == 0.0f);
+        if (!dirty.IsHomed())
+            for (float value : dirty.GetOutput().Chassis_Output_Bus_dji_current)
+                CHECK(value == 0.0F);
+        for (unsigned i = 0; i < 4; ++i)
+            input.Chassis_Input_Bus_dm_pos[i] =
+                dirty.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
     }
-    CHECK(dirty.Step(input));
     CHECK(dirty.IsHomed());
-    bool observed_current = false;
+
     for (unsigned step = 0; step < 4000; ++step)
     {
-        input.Chassis_Input_Bus_twist[0] = 0.1f * std::sin(step * 0.01f);
-        input.Chassis_Input_Bus_twist[1] = 0.07f;
-        input.Chassis_Input_Bus_twist[2] = 0.05f;
+        input.Chassis_Input_Bus_yaw = 0.2F * std::sin(step * 0.003F);
+        input.Chassis_Input_Bus_gyro_z = 0.1F * std::cos(step * 0.002F);
+        input.Chassis_Input_Bus_twist[0] = 0.1F * std::sin(step * 0.01F);
+        input.Chassis_Input_Bus_twist[1] = 0.07F;
+        input.Chassis_Input_Bus_twist[2] = 0.05F;
         for (unsigned i = 0; i < 4; ++i)
         {
-            input.Chassis_Input_Bus_dm_pos[i] = 0.5f * std::sin(step * 0.02f + i);
-            input.Chassis_Input_Bus_dji_vel[i] = 20.0f * std::cos(step * 0.01f + i);
+            input.Chassis_Input_Bus_dm_pos[i] = 0.5F * std::sin(step * 0.02F + i);
+            input.Chassis_Input_Bus_dji_vel[i] = 20.0F * std::cos(step * 0.01F + i);
         }
         CHECK(dirty.Step(input));
-        observed_current = observed_current || std::fabs(dirty.GetOutput().Chassis_Output_Bus_dji_current[0]) > 0.001f;
     }
-    CHECK(observed_current);
-    dirty.Stop();
-    const auto stopped = dirty.GetOutput();
-    for (unsigned i = 0; i < 100; ++i) CHECK(!dirty.Step(input));
-    SameOutput(stopped, dirty.GetOutput());
-    dirty.Reset();
-    Runtime fresh;
-    fresh.Reset();
-    // Different physical position after disabling; reset must start at measured
-    // angle and match a fresh controller for the entire subsequent trajectory.
+
     input = Runtime::Input{};
-    input.Chassis_Input_Bus_twist[0] = 0.1f;
-    for (float &position : input.Chassis_Input_Bus_dm_pos) position = 0.8f;
-    for (unsigned step = 0; step < 1500; ++step)
+    input.Chassis_Input_Bus_yaw = std::numeric_limits<float>::quiet_NaN();
+    input.Chassis_Input_Bus_gyro_z = std::numeric_limits<float>::infinity();
+    input.Chassis_Input_Bus_dm_pos[1] = std::numeric_limits<float>::quiet_NaN();
+    CHECK(dirty.Step(input));
+    CHECK(!dirty.IsHomed());
+    CheckDisabledOutput(dirty.GetOutput());
+
+    input = Runtime::Input{};
+    input.Chassis_Input_Bus_enable = true;
+    input.Chassis_Input_Bus_twist[0] = 0.1F;
+    for (float &position : input.Chassis_Input_Bus_dm_pos) position = 0.8F;
+    for (unsigned step = 0; step < 2000 && !dirty.IsHomed(); ++step)
     {
-        // Ideal steering follower: feed back the preceding command, including
-        // the calibrated nonzero home positions.
-        if (step > 0)
-            for (unsigned i = 0; i < 4; ++i)
-                input.Chassis_Input_Bus_dm_pos[i] = fresh.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
-        CHECK(dirty.Step(input) && fresh.Step(input));
+        CHECK(dirty.Step(input));
+        CHECK(fresh.Step(input));
         SameOutput(dirty.GetOutput(), fresh.GetOutput());
-        if (step == 0)
-            CHECK(dirty.GetOutput().Chassis_Output_Bus_dm_p_cmd[0] == 0.8f);
         if (!dirty.IsHomed())
+            for (float value : dirty.GetOutput().Chassis_Output_Bus_dji_current)
+                CHECK(value == 0.0F);
+        for (unsigned i = 0; i < 4; ++i)
         {
-            for (float current : dirty.GetOutput().Chassis_Output_Bus_dji_current) CHECK(current == 0.0f);
+            input.Chassis_Input_Bus_dm_pos[i] =
+                dirty.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
+            input.Chassis_Input_Bus_dji_vel[i] = 10.0F;
         }
     }
-    CHECK(dirty.IsHomed());
-    input.Chassis_Input_Bus_dm_pos[1] = std::numeric_limits<float>::quiet_NaN();
+    CHECK(dirty.IsHomed() && fresh.IsHomed());
+
+    bool hasCurrent = false;
+    for (unsigned step = 0; step < 500; ++step)
+    {
+        input.Chassis_Input_Bus_twist[0] = 0.2F;
+        input.Chassis_Input_Bus_twist[1] = 0.07F;
+        input.Chassis_Input_Bus_twist[2] = -0.05F;
+        CHECK(dirty.Step(input));
+        CHECK(fresh.Step(input));
+        SameOutput(dirty.GetOutput(), fresh.GetOutput());
+        for (float value : dirty.GetOutput().Chassis_Output_Bus_dji_current)
+            hasCurrent = hasCurrent || std::fabs(value) > 1.0e-5F;
+        for (unsigned i = 0; i < 4; ++i)
+            input.Chassis_Input_Bus_dm_pos[i] =
+                dirty.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
+    }
+    CHECK(hasCurrent);
+
+    bool yawChangedSteering = false;
+    auto levelInput = input;
+    for (unsigned step = 0; step < 300; ++step)
+    {
+        input.Chassis_Input_Bus_yaw = 0.0F;
+        input.Chassis_Input_Bus_twist[0] = 0.15F;
+        input.Chassis_Input_Bus_twist[1] = 0.0F;
+        input.Chassis_Input_Bus_twist[2] = 0.0F;
+        levelInput = input;
+        CHECK(dirty.Step(input));
+        CHECK(fresh.Step(levelInput));
+        for (unsigned i = 0; i < 4; ++i)
+        {
+            input.Chassis_Input_Bus_dm_pos[i] =
+                dirty.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
+            levelInput.Chassis_Input_Bus_dm_pos[i] =
+                fresh.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
+        }
+    }
+    for (unsigned step = 0; step < 200; ++step)
+    {
+        input.Chassis_Input_Bus_yaw = 0.25F;
+        input.Chassis_Input_Bus_twist[0] = 0.15F;
+        input.Chassis_Input_Bus_twist[1] = 0.0F;
+        input.Chassis_Input_Bus_twist[2] = 0.0F;
+        levelInput.Chassis_Input_Bus_twist[0] = 0.15F;
+        levelInput.Chassis_Input_Bus_twist[1] = 0.0F;
+        levelInput.Chassis_Input_Bus_twist[2] = 0.0F;
+        levelInput.Chassis_Input_Bus_yaw = 0.0F;
+        CHECK(dirty.Step(input));
+        CHECK(fresh.Step(levelInput));
+        for (unsigned i = 0; i < 4; ++i)
+        {
+            yawChangedSteering = yawChangedSteering ||
+                std::fabs(dirty.GetOutput().Chassis_Output_Bus_dm_p_cmd[i] -
+                          fresh.GetOutput().Chassis_Output_Bus_dm_p_cmd[i]) > 1.0e-5F ||
+                std::fabs(dirty.GetOutput().Chassis_Output_Bus_dji_current[i] -
+                          fresh.GetOutput().Chassis_Output_Bus_dji_current[i]) > 1.0e-5F ||
+                std::fabs(dirty.GetOutput().Chassis_Output_Bus_dm_v_des[i] -
+                          fresh.GetOutput().Chassis_Output_Bus_dm_v_des[i]) > 1.0e-5F;
+            input.Chassis_Input_Bus_dm_pos[i] =
+                dirty.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
+            levelInput.Chassis_Input_Bus_dm_pos[i] =
+                fresh.GetOutput().Chassis_Output_Bus_dm_p_cmd[i];
+        }
+    }
+    CHECK(yawChangedSteering);
+
+    input.Chassis_Input_Bus_yaw = std::numeric_limits<float>::quiet_NaN();
     CHECK(!dirty.Step(input));
-    input.Chassis_Input_Bus_dm_pos[1] = 0;
-    CHECK(!dirty.Step(input));
+    for (float value : dirty.GetOutput().Chassis_Output_Bus_dji_current)
+        CHECK(value == 0.0F);
+    CHECK(!dirty.IsHomed());
+    input = Runtime::Input{};
+    input.Chassis_Input_Bus_yaw = std::numeric_limits<float>::quiet_NaN();
+    input.Chassis_Input_Bus_gyro_z = std::numeric_limits<float>::infinity();
+    input.Chassis_Input_Bus_dm_pos[2] = std::numeric_limits<float>::quiet_NaN();
+    CHECK(dirty.Step(input));
+    CheckDisabledOutput(dirty.GetOutput());
 }
 
 int main()
@@ -303,6 +396,6 @@ int main()
     TestMapping();
     TestCombinedSpeedLimit();
     TestEnableAndFaults();
-    TestResetAndHoming();
-    std::puts("Chassis mapping, fault latching, homing and full reset tests passed.");
+    TestGeneratedRuntime();
+    std::puts("Chassis mapping, safety policy and generated runtime tests passed.");
 }
