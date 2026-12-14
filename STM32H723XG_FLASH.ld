@@ -213,6 +213,18 @@ SECTIONS
   PROVIDE( __arm32_tls_tcb_offset = MAX(8, __tls_align) );
   PROVIDE( __arm64_tls_tcb_offset = MAX(16, __tls_align) );
 
+  .ram_d1_bss (NOLOAD) : ALIGN(8)
+  {
+    . = ALIGN(8);
+    _sram_d1_bss = .;
+    *(.ram_d1_bss)
+    *(.ram_d1_bss*)
+    *(.bss.ram_d1_bss)
+    *(.bss.ram_d1_bss*)
+    . = ALIGN(8);
+    _eram_d1_bss = .;
+  } >RAM_D1
+
   .bss (NOLOAD) : ALIGN(4)
   {
     *(.bss)

@@ -6,6 +6,11 @@
 #include <string.h>
 #include "rtwtypes.h"
 
+#if defined(__arm__) && !defined(XCP_PLATFORM_HOST_TEST)
+#define XCP_MEM_DATA_SECTION_BEGIN __attribute__((section(".bss.ram_d1_bss")))
+#define XCP_MEM_DATA_SECTION_END
+#endif
+
 #ifdef XCP_PLATFORM_HOST_TEST
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -19,9 +24,8 @@
 #include "cmsis_os2.h"
 #endif
 
-#define XCP_PRINTF printf
-
 #ifdef XCP_PLATFORM_HOST_TEST
+#define XCP_PRINTF printf
 #if defined(_WIN32)
 #define XCP_MUTEX_DEFINE(lock) HANDLE lock
 #define XCP_MUTEX_INIT(lock) ((lock) = CreateMutex(NULL, FALSE, NULL))
@@ -34,6 +38,7 @@
 #define XCP_MUTEX_UNLOCK(lock) ((void)pthread_mutex_unlock(&(lock)))
 #endif
 #else
+#define XCP_PRINTF(...) ((void)0)
 #define XCP_MUTEX_DEFINE(lock) osMutexId_t lock
 #define XCP_MUTEX_INIT(lock)                         \
     do                                               \
