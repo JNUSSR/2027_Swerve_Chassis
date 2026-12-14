@@ -22,17 +22,21 @@ endif()
 add_test(NAME communication_tests COMMAND communication_tests)
 set_tests_properties(communication_tests PROPERTIES TIMEOUT 15)
 
+file(GLOB SWERVE_CODEGEN_SOURCES CONFIGURE_DEPENDS
+    "${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/*.c"
+    "${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/*.cpp")
+list(FILTER SWERVE_CODEGEN_SOURCES EXCLUDE
+    REGEX "/ert_main\\.(c|cpp)$")
+
 add_executable(chassis_tests
     chassis_tests.cpp
     ${REPO_ROOT}/User_File/3_Module/Chassis/ibus_chassis_control.cpp
     ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_runtime.cpp
-    ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/SwerveControlCodeGen_steer_corrected.cpp
-    ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/SwerveControlCodeGen_steer_corrected_data.cpp
-    ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/rt_nonfinite.cpp
-    ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/rtGetInf.cpp
-    ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/rtGetNaN.cpp
+    ${SWERVE_CODEGEN_SOURCES}
 )
-target_include_directories(chassis_tests PRIVATE ${REPO_ROOT}/User_File)
+target_include_directories(chassis_tests PRIVATE
+    ${REPO_ROOT}/User_File/3_Module/Chassis/xcp_off_stubs
+    ${REPO_ROOT}/User_File)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(chassis_tests PRIVATE -Wall -Wextra)
 endif()
@@ -126,3 +130,17 @@ if(MINGW)
 endif()
 add_test(NAME xcp_uart_transport_tests COMMAND xcp_uart_transport_tests)
 set_tests_properties(xcp_uart_transport_tests PROPERTIES TIMEOUT 15)
+
+add_executable(xcp_event_gate_tests
+    xcp_event_gate_tests.cpp)
+find_package(Threads REQUIRED)
+target_link_libraries(xcp_event_gate_tests PRIVATE Threads::Threads)
+target_include_directories(xcp_event_gate_tests PRIVATE ${REPO_ROOT}/User_File)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(xcp_event_gate_tests PRIVATE -Wall -Wextra -UNDEBUG)
+endif()
+if(MINGW)
+    target_link_options(xcp_event_gate_tests PRIVATE -static)
+endif()
+add_test(NAME xcp_event_gate_tests COMMAND xcp_event_gate_tests)
+set_tests_properties(xcp_event_gate_tests PROPERTIES TIMEOUT 30)
