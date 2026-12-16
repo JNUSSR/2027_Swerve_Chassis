@@ -7,9 +7,9 @@
 //
 //  Code generation for model "SwerveControl".
 //
-//  Model version              : 1.27
+//  Model version              : 1.33
 //  Simulink Coder version : 24.2 (R2024b) 21-Jun-2024
-//  C++ source code generated on : Wed Dec 16 19:03:12 2026
+//  C++ source code generated on : Wed Dec 16 21:22:05 2026
 //
 //  Target selection: ert.tlc
 //  Embedded hardware selection: ARM Compatible->ARM Cortex-M
