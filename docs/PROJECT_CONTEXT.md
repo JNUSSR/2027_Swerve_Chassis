@@ -11,8 +11,8 @@
 | :--- | :--- |
 | **仓库路径 / 远程** | `E:\JNU_SSR\2027_Swerve_Chassis` / `https://github.com/JNUSSR/2027_Swerve_Chassis.git` |
 | **硬件平台** | DM02 开发板（STM32H723，1 MB Flash，128 KB DTCM + 320 KB RAM_D1 + 32 KB RAM_D2 + 16 KB RAM_D3 + 64 KB ITCM） |
-| **当前归档里程碑** | **Stage 2.5 已实车验证可用并合入 `main`**（基于 Stage 2 Tag `v0.2.0-stage2-xcp` 演进，合并自 `feat/modular-swerve-model`） |
-| **Simulink 模型快照** | `SwerveControl` **v1.26**（简洁 Mask 参数面板版，MATLAB R2024b Embedded Coder，配套 `SwerveControl_Data.sldd`，统一 `800 rad/s²` 斜坡，含航向锁存/PID、Enabled Subsystem 复位与 XCP External Mode） |
+| **当前归档里程碑** | **Stage 2.6 已实车验证改善并合入 `main`**（基于 Stage 2 Tag `v0.2.0-stage2-xcp` 演进，经 `feat/modular-swerve-model` → `feat/steering-angle-selection` 合并） |
+| **Simulink 模型快照** | `SwerveControl` **v1.27**（简洁 Mask 参数面板版，MATLAB R2024b Embedded Coder，配套 `SwerveControl_Data.sldd`，限速轨迹角选支、原始电机坐标 `±11.0 rad` 软限位、统一 `800 rad/s²` 斜坡、已补齐 `TLCOptions`） |
 | **主机单元测试** | **9 / 9 通过**（CTest，MinGW GCC + Ninja，离线独立于外部 Simulink 目录） |
 | **本地外部目录（本机参考）** | MATLAB：`E:/MATLAB R2024b`；主模型：`E:/JNU_SSR/USB2CAN/examples/Modular/SwerveControl.slx`（+ `SwerveControl_Data.sldd`）；Simulink 代码生成：`E:/JNU_SSR/SimulinkEmbeddedCoder/SwerveControl_ert_rtw`（仅写在本地 `CMakeUserPresets.json`） |
 
@@ -23,7 +23,8 @@
 | **Stage 1** (`ca93102`) | 2026-12 | 搭建 2027 舵轮底盘基线：iBUS 遥控 + 安全状态机 + 旧模型 `SwerveControlCodeGen_steer_corrected` + BMI088 6 轴 VQF + USART10 XCP 非阻塞传输层底座 + 8 项主机单测。 | 已验证 |
 | **Stage 2** (`v0.2.0-stage2-xcp`) | 2026-12 | ① 切换为 `SwerveControl` v1.20（接入 `yaw` 与去零偏 `gyro_z`，原生 `ready` 归零门控）；② 打通 XCP External Mode（`xcp_chassis_bridge` + 无锁 `xcp::EventGate` + 500 Hz 2 分频 + 后台断线自动恢复 + 双模式 `xcp_off_stubs`）；③ 实现 CMake 配置期自动同步 Simulink 源码与 `.mk` XCP 宏；④ 将 XCP 内存池和 UART10 队列迁入 `RAM_D1`（DTCM 占用从 99.1% 降至 70.2%）；⑤ 主机单测扩至 9 项。 | **已上车实测，效果良好并归档** |
 | **Stage 2.5** (`feat/modular-swerve-model` → `main`) | 2026-12 | 接入规范化 `SwerveControl` **v1.26**（`2_Swerve_Kinematics` 封装为三页 Mask 参数面板 + 内嵌 MATLAB Function，零外部 `.m` 依赖；总线迁入 `SwerveControl_Data.sldd`；速度斜坡改为统一 `800 rad/s²`；14 个 Mask 参数进入 `SwerveControl_P`）。手写固件与测试零改动，关键编译与主机 9/9 单测通过。 | **已上车实测可用并合入 `main`** |
-| **Stage 3**（规划中） | TBD | 航向保持/闭环精细调参、上位机导航指令接入（MAVLink / 串口通信）、底盘与上层机构联动等。 | 待启动 |
+| **Stage 2.6** (`feat/steering-angle-selection` → `main`) | 2026-12 | 升级至 `SwerveControl` **v1.27**：① 转向选支参考由实测角改为限速轨迹角（`offset - position`），实测角继续用于驱动余弦补偿；② 原始电机坐标软件限位由 `±2π` 放宽至 `±11.0 rad`（直接计入零偏、距 `±12.5 rad` 留 `1.5 rad` 余量），候选分支扩至 11 个；③ 补齐模型 `TLCOptions = '-aExtModeXCPClassicInterface=0'` 并解除旧预览字典引用。定向仿真、关键固件构建与主机 9/9 单测通过。 | **已上车实测改善并合入 `main`** |
+| **Stage 3**（规划中） | TBD | 航向保持/闭环精细调参、输入指令摩擦圆/加速度滤波、上位机导航指令接入（MAVLink / 串口通信）、底盘与上层机构联动等。 | 待启动 |
 
 ---
 
@@ -149,10 +150,10 @@
 
 ### 5.2 Simulink 模型配置硬要求（MATLAB R2024b）
 
-1. **External Mode 接口**：自定义硬件 + `SuppressErrorStatus = 'on'` 建议在模型中显式保留 `TLCOptions = '-aExtModeXCPClassicInterface=0'`（使用新版 `ext_mode.h` API）。*注：v1.26 磁盘原件的 `TLCOptions` 当前为空，虽本次生成的 `.mk` 与源码已正确落到 `CLASSIC_INTERFACE=0` + `ext_mode.h`，后续再修改模型重新生成前建议显式补回以确保可重复。*
+1. **External Mode 接口**：自定义硬件 + `SuppressErrorStatus = 'on'` 需保留 `TLCOptions = '-aExtModeXCPClassicInterface=0'`（使用新版 `ext_mode.h` API，已在 v1.27 主模型中正式补齐）。
 2. **Enabled Subsystem 复位语义**：Enable 端口设 `States when enabling = reset`；全部 6 个 Outport 设 `Output when disabled = reset` 且初始输出为 `0` / `false`，确保断使能再重使能与全新实例逐拍一致。
 3. **禁止上电等待主机**：即使 Simulink 侧勾选了等待启动，本仓库同步脚本也会强制把 `ON_TARGET_WAIT_FOR_START` 覆盖为 `0`。
-4. **模型结构与数据字典（v1.26）**：总线定义由配套 `SwerveControl_Data.sldd` 管理（迁移模型须同步携带）；`2_Swerve_Kinematics` 为带三页 Mask 面板的子系统（驱动与转向 / 归零 / 标定与机械），驱动加减速度统一为 `800 rad/s²`，全部 14 个 Mask 参数随默认 `Tunable` 行为进入 `SwerveControl_P`（448 → 496 B），同时保留原有航向 PID 与 ADRC 参数。
+4. **模型结构与数据字典（v1.26 / v1.27）**：总线定义由配套 `SwerveControl_Data.sldd` 管理（迁移模型须同步携带）；`2_Swerve_Kinematics` 为带三页 Mask 面板的子系统（驱动与转向 / 归零 / 标定与机械），驱动加减速度统一为 `800 rad/s²`，全部 14 个 Mask 参数随默认 `Tunable` 行为进入 `SwerveControl_P`（496 B），保留原有航向 PID 与 ADRC 参数；v1.27 起分支选角参考使用限速轨迹角（`offset - position`），原始电机坐标软限位为内部安全常量 `±11.0 rad`（不暴露到 Mask，距 `±12.5 rad` 留 `1.5 rad` 余量），实测角继续用于驱动余弦补偿。
 
 ### 5.3 编译期自动同步工作流（`cmake/sync_simulink_codegen.cmake`）
 
@@ -181,14 +182,14 @@
   - 固件侧 `XCP_PRINTF` 置为空操作避免打印阻塞；互斥锁映射到带优先级继承的 `osMutexPrioInherit`；
   - USART10 使用无锁单生产者/单消费者环形队列 `XcpByteQueue`（RX 4 KB + TX 4 KB）配合 256 B DMA 块发送。
 
-### 6.2 内存分区布局（v1.26 `Release-XCP` 实测数据）
+### 6.2 内存分区布局（v1.27 `Release-XCP` 实测数据）
 
 | 内存区域 | 地址与总容量 | 放置内容 | `Release-XCP` 实测占用 | 备注 |
 | :--- | :--- | :--- | :--- | :--- |
-| **`DTCMRAM`** | `0x20000000` (128 KB) | `.data`、`.bss`、`SwerveControl_Obj` (680 B)、`SwerveControl_P` (496 B)、FreeRTOS `ucHeap` (15 KB)、`vqfTaskStack` (8 KB)、预留 `_Min_Heap_Size` (16 KB) + `_Min_Stack_Size` (32 KB) | **92,024 / 131,072 B (70.21%)** | 较 v1.20 仅 +16 B，含 48 KB 预留堆+栈，尚有 ~39 KB 纯余量 |
-| **`RAM_D1`** | `0x24000000` (320 KB) | `.ram_d1_bss (NOLOAD)`：`xcpMemReservedPoolsChunk`、`xcpMemMainChunk`、`rxQueue` (4104 B)、`txQueue` (4104 B) | **23,480 / 327,680 B (7.17%)** | 较 v1.20 减少 3,040 B，余量 ~304 KB |
-| **`RAM_D2`** | `0x30000000` (32 KB) | `.ram_d2 (NOLOAD)`：`UART*_Manage_Object`、`SPI*_Manage_Object`、`txDmaBuffer` | **17,088 / 32,768 B (52.15%)** | 外设 DMA 缓冲专用（与 v1.20 一致） |
-| **`FLASH`** | `0x08000000` (1024 KB) | 代码与常量（含 XCP 运行时与模型） | **134,560 B (12.83%)** | 较 v1.20 减少 536 B，充裕 |
+| **`DTCMRAM`** | `0x20000000` (128 KB) | `.data`、`.bss`、`SwerveControl_Obj`、`SwerveControl_P` (496 B)、FreeRTOS `ucHeap` (15 KB)、`vqfTaskStack` (8 KB)、预留 `_Min_Heap_Size` (16 KB) + `_Min_Stack_Size` (32 KB) | **92,032 / 131,072 B (70.22%)** | 较 v1.26 仅 +8 B，含 48 KB 预留堆+栈，尚有 ~39 KB 纯余量 |
+| **`RAM_D1`** | `0x24000000` (320 KB) | `.ram_d1_bss (NOLOAD)`：`xcpMemReservedPoolsChunk`、`xcpMemMainChunk`、`rxQueue` (4104 B)、`txQueue` (4104 B) | **23,480 / 327,680 B (7.17%)** | 与 v1.26 一致，余量 ~304 KB |
+| **`RAM_D2`** | `0x30000000` (32 KB) | `.ram_d2 (NOLOAD)`：`UART*_Manage_Object`、`SPI*_Manage_Object`、`txDmaBuffer` | **17,088 / 32,768 B (52.15%)** | 外设 DMA 缓冲专用（不变） |
+| **`FLASH`** | `0x08000000` (1024 KB) | 代码与常量（含 XCP 运行时与模型） | **134,832 B (12.86%)** | 较 v1.26 仅 +272 B，充裕 |
 
 **关键实现细节（不可误改）**：
 1. `xcp_platform_custom.h` 与 `xcp_rtiostream_uart10.cpp` 在 `#if defined(__arm__) && !defined(XCP_PLATFORM_HOST_TEST)` 下将段名设为 **`.bss.ram_d1_bss`**（让 GCC 在 `.obj` 级别即输出 `NOBITS`，无 `PROGBITS` 冲突）；
