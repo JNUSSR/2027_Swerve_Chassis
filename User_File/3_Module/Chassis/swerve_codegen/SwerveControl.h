@@ -7,9 +7,9 @@
 //
 // Code generated for Simulink model 'SwerveControl'.
 //
-// Model version                  : 1.20
+// Model version                  : 1.26
 // Simulink Coder version         : 24.2 (R2024b) 21-Jun-2024
-// C/C++ source code generated on : Fri Dec  4 21:20:06 2026
+// C/C++ source code generated on : Wed Dec 16 14:44:03 2026
 //
 // Target selection: ert.tlc
 // Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -82,38 +82,33 @@ class SwerveController final
     float dji_current[4];
     float Gain;                        // '<Root>/Gain'
     float Gain1;                       // '<Root>/Gain1'
-    float xhat[2];                     // '<S18>/Add'
-    float xhat_h[2];                   // '<S29>/Add'
-    float xhat_b[2];                   // '<S40>/Add'
-    float xhat_l[2];                   // '<S51>/Add'
+    float xhat[2];                     // '<S74>/Add'
+    float xhat_h[2];                   // '<S85>/Add'
+    float xhat_b[2];                   // '<S96>/Add'
+    float xhat_l[2];                   // '<S107>/Add'
     float TmpSignalConversionAtTAQSigLogg[8];
-    // '<S1>/TmpSignal ConversionAtTAQSigLogging_InsertedFor_Mux1_at_outport_0Inport1' 
-    float DiscreteFilter[4];           // '<S1>/Discrete Filter'
-    float Saturation;                  // '<S19>/Saturation'
-    float Saturation_p;                // '<S30>/Saturation'
-    float Saturation_e;                // '<S41>/Saturation'
-    float Saturation_f;                // '<S52>/Saturation'
-    float Constant4;                   // '<S1>/Constant4'
-    float OutportBufferFordm_kp[4];    // '<S1>/OutportBufferFordm_kp'
-    float Constant5;                   // '<S1>/Constant5'
-    float OutportBufferFordm_kd[4];    // '<S1>/OutportBufferFordm_kd'
-    float raw_command[4];              // '<S1>/Swerve Control'
-    float steer_ff[4];                 // '<S1>/Swerve Control'
+    // '<S4>/TmpSignal ConversionAtTAQSigLogging_InsertedFor_Mux1_at_outport_0Inport1' 
+    float DiscreteFilter[4];           // '<S60>/Discrete Filter'
+    float Saturation;                  // '<S75>/Saturation'
+    float Saturation_p;                // '<S86>/Saturation'
+    float Saturation_e;                // '<S97>/Saturation'
+    float Saturation_f;                // '<S108>/Saturation'
+    float raw_command[4];              // '<S3>/Swerve Control'
+    float steer_ff[4];                 // '<S3>/Swerve Control'
+    float dm_kp[4];                    // '<S3>/Swerve Control'
+    float dm_kd[4];                    // '<S3>/Swerve Control'
     float theta_actual[4];
-    float TSamp[4];                    // '<S6>/TSamp'
-    float target_yaw;                  // '<S1>/MATLAB Function1'
+    float x[4];
+    float y[4];
+    float target_yaw;                  // '<S2>/Heading_StateMachine'
     float vx;
     float vy;
     float speed;
     float error;
     float continuity_cost;
     float candidate;
-    float distance;
-    float best_continuity;
-    float cost;
-    float continuity;
     int32_t continuing_k;
-    bool ready;                        // '<S1>/Swerve Control'
+    bool ready;                        // '<S3>/Swerve Control'
   };
 
   // Block states (default storage) for system '<Root>'
@@ -124,50 +119,42 @@ class SwerveController final
 
     struct {
       void *LoggedData;
-    } Scope_PWORK_b;                   // '<S1>/Scope'
+    } Scope_ADRC_Xhat_PWORK;           // '<S4>/Scope_ADRC_Xhat'
 
     struct {
       void *LoggedData;
-    } Scope7_PWORK;                    // '<S1>/Scope7'
-
-    struct {
-      void *LoggedData;
-    } Scope9_PWORK;                    // '<S1>/Scope9'
+    } Scope_DriveAccelFF_PWORK;        // '<S60>/Scope_DriveAccelFF'
 
     struct {
       void *LoggedData[2];
-    } Scope2_PWORK;                    // '<S1>/Scope2'
+    } Scope_HeadingTrack_PWORK;        // '<S2>/Scope_HeadingTrack'
 
     struct {
       void *LoggedData[4];
-    } Scope1_PWORK;                    // '<S1>/Scope1'
+    } Scope_DriveVel_PWORK;            // '<S4>/Scope_DriveVel'
 
-    struct {
-      void *LoggedData[4];
-    } Scope5_PWORK;                    // '<S1>/Scope5'
-
-    float UnitDelay_DSTATE[2];         // '<S18>/Unit Delay'
-    float UnitDelay_DSTATE_p[2];       // '<S29>/Unit Delay'
-    float UnitDelay_DSTATE_m[2];       // '<S40>/Unit Delay'
-    float UnitDelay_DSTATE_mk[2];      // '<S51>/Unit Delay'
-    float UD_DSTATE[4];                // '<S6>/UD'
-    float DiscreteFilter_states[4];    // '<S1>/Discrete Filter'
-    float Delay_DSTATE[2];             // '<S44>/Delay'
-    float Delay_DSTATE_l[2];           // '<S33>/Delay'
-    float Delay_DSTATE_g[2];           // '<S22>/Delay'
-    float Delay_DSTATE_b[2];           // '<S11>/Delay'
-    float position[4];                 // '<S1>/Swerve Control'
-    float target[4];                   // '<S1>/Swerve Control'
-    float drive[4];                    // '<S1>/Swerve Control'
-    float yaw_latch;                   // '<S1>/MATLAB Function1'
-    uint32_t dwell;                    // '<S1>/Swerve Control'
-    uint16_t settle_ticks;             // '<S1>/MATLAB Function1'
-    int8_t Subsystem_SubsysRanBC;      // '<Root>/Subsystem'
-    bool position_not_empty;           // '<S1>/Swerve Control'
-    bool holding[4];                   // '<S1>/Swerve Control'
-    bool homed;                        // '<S1>/Swerve Control'
-    bool yaw_latch_not_empty;          // '<S1>/MATLAB Function1'
-    bool Subsystem_MODE;               // '<Root>/Subsystem'
+    float UnitDelay_DSTATE[2];         // '<S74>/Unit Delay'
+    float UnitDelay_DSTATE_p[2];       // '<S85>/Unit Delay'
+    float UnitDelay_DSTATE_m[2];       // '<S96>/Unit Delay'
+    float UnitDelay_DSTATE_mk[2];      // '<S107>/Unit Delay'
+    float UD_DSTATE[4];                // '<S66>/UD'
+    float DiscreteFilter_states[4];    // '<S60>/Discrete Filter'
+    float Delay_DSTATE[2];             // '<S100>/Delay'
+    float Delay_DSTATE_l[2];           // '<S89>/Delay'
+    float Delay_DSTATE_g[2];           // '<S78>/Delay'
+    float Delay_DSTATE_b[2];           // '<S67>/Delay'
+    float position[4];                 // '<S3>/Swerve Control'
+    float target[4];                   // '<S3>/Swerve Control'
+    float drive[4];                    // '<S3>/Swerve Control'
+    float yaw_latch;                   // '<S2>/Heading_StateMachine'
+    uint32_t dwell;                    // '<S3>/Swerve Control'
+    uint16_t settle_ticks;             // '<S2>/Heading_StateMachine'
+    int8_t Chassis_Control_Enabled_SubsysR;// '<Root>/Chassis_Control_Enabled'
+    bool position_not_empty;           // '<S3>/Swerve Control'
+    bool holding[4];                   // '<S3>/Swerve Control'
+    bool homed;                        // '<S3>/Swerve Control'
+    bool yaw_latch_not_empty;          // '<S2>/Heading_StateMachine'
+    bool Chassis_Control_Enabled_MODE; // '<Root>/Chassis_Control_Enabled'
   };
 
   // External inputs (root inport signals with default storage)
@@ -193,32 +180,88 @@ class SwerveController final
 
   // Parameters (default storage)
   struct P_SwerveControl_T {
+    float u_Swerve_Kinematics_ChassisLeng;
+                              // Mask Parameter: u_Swerve_Kinematics_ChassisLeng
+                                 //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_ChassisWidt;
+                              // Mask Parameter: u_Swerve_Kinematics_ChassisWidt
+                                 //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_DriveAccele;
+                              // Mask Parameter: u_Swerve_Kinematics_DriveAccele
+                                 //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_DriveMaxSpe;
+                              // Mask Parameter: u_Swerve_Kinematics_DriveMaxSpe
+                                 //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_GearRatio;
+                                // Mask Parameter: u_Swerve_Kinematics_GearRatio
+                                   //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_HomeDwellTi;
+                              // Mask Parameter: u_Swerve_Kinematics_HomeDwellTi
+                                 //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_HomeRate;
+                                 // Mask Parameter: u_Swerve_Kinematics_HomeRate
+                                    //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_HomeToleran;
+                              // Mask Parameter: u_Swerve_Kinematics_HomeToleran
+                                 //  Referenced by: '<S3>/Swerve Control'
+
     float DiscreteDerivative_ICPrevScaled;
                               // Mask Parameter: DiscreteDerivative_ICPrevScaled
-                                 //  Referenced by: '<S6>/UD'
+                                 //  Referenced by: '<S66>/UD'
 
     float PIDController_LowerSaturationLi;
                               // Mask Parameter: PIDController_LowerSaturationLi
-                                 //  Referenced by: '<S96>/Saturation'
+                                 //  Referenced by: '<S48>/Saturation'
 
     float PIDController_P;             // Mask Parameter: PIDController_P
-                                          //  Referenced by: '<S94>/Proportional Gain'
+                                          //  Referenced by: '<S46>/Proportional Gain'
+
+    float u_Swerve_Kinematics_SteerFFGain;
+                              // Mask Parameter: u_Swerve_Kinematics_SteerFFGain
+                                 //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_SteerKd;
+                                  // Mask Parameter: u_Swerve_Kinematics_SteerKd
+                                     //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_SteerKp;
+                                  // Mask Parameter: u_Swerve_Kinematics_SteerKp
+                                     //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_SteerRate;
+                                // Mask Parameter: u_Swerve_Kinematics_SteerRate
+                                   //  Referenced by: '<S3>/Swerve Control'
+
+    float u_Swerve_Kinematics_SteeringOff[4];
+                              // Mask Parameter: u_Swerve_Kinematics_SteeringOff
+                                 //  Referenced by: '<S3>/Swerve Control'
 
     float PIDController_UpperSaturationLi;
                               // Mask Parameter: PIDController_UpperSaturationLi
-                                 //  Referenced by: '<S96>/Saturation'
+                                 //  Referenced by: '<S48>/Saturation'
+
+    float u_Swerve_Kinematics_WheelRadius;
+                              // Mask Parameter: u_Swerve_Kinematics_WheelRadius
+                                 //  Referenced by: '<S3>/Swerve Control'
 
     double Constant2_Value;            // Expression: 30
-                                          //  Referenced by: '<S1>/Constant2'
+                                          //  Referenced by: '<S65>/Constant2'
 
     double Constant3_Value;            // Expression: 0.1
-                                          //  Referenced by: '<S1>/Constant3'
+                                          //  Referenced by: '<S65>/Constant3'
 
     double Constant1_Value[4];         // Expression: [1080; 1080; 1080;1080]
-                                          //  Referenced by: '<S1>/Constant1'
+                                          //  Referenced by: '<S65>/Constant1'
 
     float Constant_Value;              // Computed Parameter: Constant_Value
-                                          //  Referenced by: '<S1>/Constant'
+                                          //  Referenced by: '<S2>/Constant'
 
     float DJI_Current_Y0;              // Computed Parameter: DJI_Current_Y0
                                           //  Referenced by: '<S1>/DJI_Current'
@@ -237,174 +280,165 @@ class SwerveController final
 
     float UnitDelay_InitialCondition;
                                // Computed Parameter: UnitDelay_InitialCondition
-                                  //  Referenced by: '<S18>/Unit Delay'
+                                  //  Referenced by: '<S74>/Unit Delay'
 
     float Gain_Gain[2];                // Computed Parameter: Gain_Gain
-                                          //  Referenced by: '<S18>/Gain'
+                                          //  Referenced by: '<S74>/Gain'
 
     float Gain1_Gain[2];               // Computed Parameter: Gain1_Gain
-                                          //  Referenced by: '<S18>/Gain1'
+                                          //  Referenced by: '<S74>/Gain1'
 
     float UnitDelay_InitialCondition_o;
                              // Computed Parameter: UnitDelay_InitialCondition_o
-                                //  Referenced by: '<S29>/Unit Delay'
+                                //  Referenced by: '<S85>/Unit Delay'
 
     float Gain_Gain_e[2];              // Computed Parameter: Gain_Gain_e
-                                          //  Referenced by: '<S29>/Gain'
+                                          //  Referenced by: '<S85>/Gain'
 
     float Gain1_Gain_a[2];             // Computed Parameter: Gain1_Gain_a
-                                          //  Referenced by: '<S29>/Gain1'
+                                          //  Referenced by: '<S85>/Gain1'
 
     float UnitDelay_InitialCondition_e;
                              // Computed Parameter: UnitDelay_InitialCondition_e
-                                //  Referenced by: '<S40>/Unit Delay'
+                                //  Referenced by: '<S96>/Unit Delay'
 
     float Gain_Gain_o[2];              // Computed Parameter: Gain_Gain_o
-                                          //  Referenced by: '<S40>/Gain'
+                                          //  Referenced by: '<S96>/Gain'
 
     float Gain1_Gain_k[2];             // Computed Parameter: Gain1_Gain_k
-                                          //  Referenced by: '<S40>/Gain1'
+                                          //  Referenced by: '<S96>/Gain1'
 
     float UnitDelay_InitialCondition_l;
                              // Computed Parameter: UnitDelay_InitialCondition_l
-                                //  Referenced by: '<S51>/Unit Delay'
+                                //  Referenced by: '<S107>/Unit Delay'
 
     float Gain_Gain_c[2];              // Computed Parameter: Gain_Gain_c
-                                          //  Referenced by: '<S51>/Gain'
+                                          //  Referenced by: '<S107>/Gain'
 
     float Gain1_Gain_aw[2];            // Computed Parameter: Gain1_Gain_aw
-                                          //  Referenced by: '<S51>/Gain1'
+                                          //  Referenced by: '<S107>/Gain1'
 
     float DeadZone_Start;              // Computed Parameter: DeadZone_Start
-                                          //  Referenced by: '<S1>/Dead Zone'
+                                          //  Referenced by: '<S2>/Dead Zone'
 
     float DeadZone_End;                // Computed Parameter: DeadZone_End
-                                          //  Referenced by: '<S1>/Dead Zone'
-
-    float SteeringOffset_Value[4];     // Expression: swerve_control_offset()
-                                          //  Referenced by: '<S1>/Steering Offset'
+                                          //  Referenced by: '<S2>/Dead Zone'
 
     float TSamp_WtEt;                  // Computed Parameter: TSamp_WtEt
-                                          //  Referenced by: '<S6>/TSamp'
+                                          //  Referenced by: '<S66>/TSamp'
 
     float DiscreteFilter_NumCoef;  // Computed Parameter: DiscreteFilter_NumCoef
-                                      //  Referenced by: '<S1>/Discrete Filter'
+                                      //  Referenced by: '<S60>/Discrete Filter'
 
     float DiscreteFilter_DenCoef[2];
                                    // Computed Parameter: DiscreteFilter_DenCoef
-                                      //  Referenced by: '<S1>/Discrete Filter'
+                                      //  Referenced by: '<S60>/Discrete Filter'
 
     float DiscreteFilter_InitialStates;
                              // Computed Parameter: DiscreteFilter_InitialStates
-                                //  Referenced by: '<S1>/Discrete Filter'
+                                //  Referenced by: '<S60>/Discrete Filter'
 
     float Gain_Gain_c5;                // Computed Parameter: Gain_Gain_c5
-                                          //  Referenced by: '<S1>/Gain'
+                                          //  Referenced by: '<S60>/Gain'
 
     float Gain4_Gain[2];               // Computed Parameter: Gain4_Gain
-                                          //  Referenced by: '<S51>/Gain4'
+                                          //  Referenced by: '<S107>/Gain4'
 
     float Delay_InitialCondition;  // Computed Parameter: Delay_InitialCondition
-                                      //  Referenced by: '<S44>/Delay'
+                                      //  Referenced by: '<S100>/Delay'
 
     float Gain3_Gain[2];               // Computed Parameter: Gain3_Gain
-                                          //  Referenced by: '<S51>/Gain3'
+                                          //  Referenced by: '<S107>/Gain3'
 
     float Gain2_Gain[4];               // Computed Parameter: Gain2_Gain
-                                          //  Referenced by: '<S51>/Gain2'
+                                          //  Referenced by: '<S107>/Gain2'
 
     float Gain4_Gain_g[2];             // Computed Parameter: Gain4_Gain_g
-                                          //  Referenced by: '<S40>/Gain4'
+                                          //  Referenced by: '<S96>/Gain4'
 
     float Delay_InitialCondition_m;
                                  // Computed Parameter: Delay_InitialCondition_m
-                                    //  Referenced by: '<S33>/Delay'
+                                    //  Referenced by: '<S89>/Delay'
 
     float Gain3_Gain_o[2];             // Computed Parameter: Gain3_Gain_o
-                                          //  Referenced by: '<S40>/Gain3'
+                                          //  Referenced by: '<S96>/Gain3'
 
     float Gain2_Gain_b[4];             // Computed Parameter: Gain2_Gain_b
-                                          //  Referenced by: '<S40>/Gain2'
+                                          //  Referenced by: '<S96>/Gain2'
 
     float Gain4_Gain_c[2];             // Computed Parameter: Gain4_Gain_c
-                                          //  Referenced by: '<S29>/Gain4'
+                                          //  Referenced by: '<S85>/Gain4'
 
     float Delay_InitialCondition_j;
                                  // Computed Parameter: Delay_InitialCondition_j
-                                    //  Referenced by: '<S22>/Delay'
+                                    //  Referenced by: '<S78>/Delay'
 
     float Gain3_Gain_p[2];             // Computed Parameter: Gain3_Gain_p
-                                          //  Referenced by: '<S29>/Gain3'
+                                          //  Referenced by: '<S85>/Gain3'
 
     float Gain2_Gain_g[4];             // Computed Parameter: Gain2_Gain_g
-                                          //  Referenced by: '<S29>/Gain2'
+                                          //  Referenced by: '<S85>/Gain2'
 
     float Gain4_Gain_d[2];             // Computed Parameter: Gain4_Gain_d
-                                          //  Referenced by: '<S18>/Gain4'
+                                          //  Referenced by: '<S74>/Gain4'
 
     float Delay_InitialCondition_d;
                                  // Computed Parameter: Delay_InitialCondition_d
-                                    //  Referenced by: '<S11>/Delay'
+                                    //  Referenced by: '<S67>/Delay'
 
     float Gain3_Gain_i[2];             // Computed Parameter: Gain3_Gain_i
-                                          //  Referenced by: '<S18>/Gain3'
+                                          //  Referenced by: '<S74>/Gain3'
 
     float Gain2_Gain_h[4];             // Computed Parameter: Gain2_Gain_h
-                                          //  Referenced by: '<S18>/Gain2'
+                                          //  Referenced by: '<S74>/Gain2'
 
     float Gain_Gain_h;                 // Computed Parameter: Gain_Gain_h
-                                          //  Referenced by: '<S17>/Gain'
+                                          //  Referenced by: '<S73>/Gain'
 
     float Gain1_Gain_b;                // Computed Parameter: Gain1_Gain_b
-                                          //  Referenced by: '<S17>/Gain1'
+                                          //  Referenced by: '<S73>/Gain1'
 
     float Saturation_UpperSat;        // Computed Parameter: Saturation_UpperSat
-                                         //  Referenced by: '<S19>/Saturation'
+                                         //  Referenced by: '<S75>/Saturation'
 
     float Saturation_LowerSat;        // Computed Parameter: Saturation_LowerSat
-                                         //  Referenced by: '<S19>/Saturation'
+                                         //  Referenced by: '<S75>/Saturation'
 
     float Gain_Gain_e0;                // Computed Parameter: Gain_Gain_e0
-                                          //  Referenced by: '<S28>/Gain'
+                                          //  Referenced by: '<S84>/Gain'
 
     float Gain1_Gain_kq;               // Computed Parameter: Gain1_Gain_kq
-                                          //  Referenced by: '<S28>/Gain1'
+                                          //  Referenced by: '<S84>/Gain1'
 
     float Saturation_UpperSat_h;    // Computed Parameter: Saturation_UpperSat_h
-                                       //  Referenced by: '<S30>/Saturation'
+                                       //  Referenced by: '<S86>/Saturation'
 
     float Saturation_LowerSat_n;    // Computed Parameter: Saturation_LowerSat_n
-                                       //  Referenced by: '<S30>/Saturation'
+                                       //  Referenced by: '<S86>/Saturation'
 
     float Gain_Gain_i;                 // Computed Parameter: Gain_Gain_i
-                                          //  Referenced by: '<S39>/Gain'
+                                          //  Referenced by: '<S95>/Gain'
 
     float Gain1_Gain_g;                // Computed Parameter: Gain1_Gain_g
-                                          //  Referenced by: '<S39>/Gain1'
+                                          //  Referenced by: '<S95>/Gain1'
 
     float Saturation_UpperSat_n;    // Computed Parameter: Saturation_UpperSat_n
-                                       //  Referenced by: '<S41>/Saturation'
+                                       //  Referenced by: '<S97>/Saturation'
 
     float Saturation_LowerSat_m;    // Computed Parameter: Saturation_LowerSat_m
-                                       //  Referenced by: '<S41>/Saturation'
+                                       //  Referenced by: '<S97>/Saturation'
 
     float Gain_Gain_n;                 // Computed Parameter: Gain_Gain_n
-                                          //  Referenced by: '<S50>/Gain'
+                                          //  Referenced by: '<S106>/Gain'
 
     float Gain1_Gain_e;                // Computed Parameter: Gain1_Gain_e
-                                          //  Referenced by: '<S50>/Gain1'
+                                          //  Referenced by: '<S106>/Gain1'
 
     float Saturation_UpperSat_o;    // Computed Parameter: Saturation_UpperSat_o
-                                       //  Referenced by: '<S52>/Saturation'
+                                       //  Referenced by: '<S108>/Saturation'
 
     float Saturation_LowerSat_ny;  // Computed Parameter: Saturation_LowerSat_ny
-                                      //  Referenced by: '<S52>/Saturation'
-
-    float Constant4_Value;             // Computed Parameter: Constant4_Value
-                                          //  Referenced by: '<S1>/Constant4'
-
-    float Constant5_Value;             // Computed Parameter: Constant5_Value
-                                          //  Referenced by: '<S1>/Constant5'
+                                      //  Referenced by: '<S108>/Saturation'
 
     float Gain_Gain_eq;                // Computed Parameter: Gain_Gain_eq
                                           //  Referenced by: '<Root>/Gain'
@@ -520,15 +554,15 @@ class SwerveController final
 //-
 //  These blocks were eliminated from the model due to optimizations:
 //
-//  Block '<S6>/Data Type Duplicate' : Unused code path elimination
-//  Block '<S20>/Zero-Order Hold' : Eliminated since input and output rates are identical
-//  Block '<S21>/Zero-Order Hold' : Eliminated since input and output rates are identical
-//  Block '<S31>/Zero-Order Hold' : Eliminated since input and output rates are identical
-//  Block '<S32>/Zero-Order Hold' : Eliminated since input and output rates are identical
-//  Block '<S42>/Zero-Order Hold' : Eliminated since input and output rates are identical
-//  Block '<S43>/Zero-Order Hold' : Eliminated since input and output rates are identical
-//  Block '<S53>/Zero-Order Hold' : Eliminated since input and output rates are identical
-//  Block '<S54>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S66>/Data Type Duplicate' : Unused code path elimination
+//  Block '<S76>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S77>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S87>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S88>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S98>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S99>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S109>/Zero-Order Hold' : Eliminated since input and output rates are identical
+//  Block '<S110>/Zero-Order Hold' : Eliminated since input and output rates are identical
 
 
 //-
@@ -546,112 +580,117 @@ class SwerveController final
 //  Here is the system hierarchy for this model
 //
 //  '<Root>' : 'SwerveControl'
-//  '<S1>'   : 'SwerveControl/Subsystem'
-//  '<S2>'   : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1'
-//  '<S3>'   : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2'
-//  '<S4>'   : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3'
-//  '<S5>'   : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4'
-//  '<S6>'   : 'SwerveControl/Subsystem/Discrete Derivative'
-//  '<S7>'   : 'SwerveControl/Subsystem/MATLAB Function'
-//  '<S8>'   : 'SwerveControl/Subsystem/MATLAB Function1'
-//  '<S9>'   : 'SwerveControl/Subsystem/PID Controller'
-//  '<S10>'  : 'SwerveControl/Subsystem/Swerve Control'
-//  '<S11>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC'
-//  '<S12>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/error feedback'
-//  '<S13>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/extended state observer'
-//  '<S14>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/input saturation'
-//  '<S15>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/rZOH'
-//  '<S16>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/yZOH'
-//  '<S17>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/error feedback/first order'
-//  '<S18>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/extended state observer/discrete time'
-//  '<S19>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/input saturation/enabled'
-//  '<S20>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/rZOH/enabled'
-//  '<S21>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control1/ADRC/yZOH/enabled'
-//  '<S22>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC'
-//  '<S23>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/error feedback'
-//  '<S24>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/extended state observer'
-//  '<S25>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/input saturation'
-//  '<S26>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/rZOH'
-//  '<S27>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/yZOH'
-//  '<S28>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/error feedback/first order'
-//  '<S29>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/extended state observer/discrete time'
-//  '<S30>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/input saturation/enabled'
-//  '<S31>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/rZOH/enabled'
-//  '<S32>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control2/ADRC/yZOH/enabled'
-//  '<S33>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC'
-//  '<S34>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/error feedback'
-//  '<S35>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/extended state observer'
-//  '<S36>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/input saturation'
-//  '<S37>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/rZOH'
-//  '<S38>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/yZOH'
-//  '<S39>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/error feedback/first order'
-//  '<S40>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/extended state observer/discrete time'
-//  '<S41>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/input saturation/enabled'
-//  '<S42>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/rZOH/enabled'
-//  '<S43>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control3/ADRC/yZOH/enabled'
-//  '<S44>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC'
-//  '<S45>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/error feedback'
-//  '<S46>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/extended state observer'
-//  '<S47>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/input saturation'
-//  '<S48>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/rZOH'
-//  '<S49>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/yZOH'
-//  '<S50>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/error feedback/first order'
-//  '<S51>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/extended state observer/discrete time'
-//  '<S52>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/input saturation/enabled'
-//  '<S53>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/rZOH/enabled'
-//  '<S54>'  : 'SwerveControl/Subsystem/Active Disturbance Rejection Control4/ADRC/yZOH/enabled'
-//  '<S55>'  : 'SwerveControl/Subsystem/PID Controller/Anti-windup'
-//  '<S56>'  : 'SwerveControl/Subsystem/PID Controller/D Gain'
-//  '<S57>'  : 'SwerveControl/Subsystem/PID Controller/External Derivative'
-//  '<S58>'  : 'SwerveControl/Subsystem/PID Controller/Filter'
-//  '<S59>'  : 'SwerveControl/Subsystem/PID Controller/Filter ICs'
-//  '<S60>'  : 'SwerveControl/Subsystem/PID Controller/I Gain'
-//  '<S61>'  : 'SwerveControl/Subsystem/PID Controller/Ideal P Gain'
-//  '<S62>'  : 'SwerveControl/Subsystem/PID Controller/Ideal P Gain Fdbk'
-//  '<S63>'  : 'SwerveControl/Subsystem/PID Controller/Integrator'
-//  '<S64>'  : 'SwerveControl/Subsystem/PID Controller/Integrator ICs'
-//  '<S65>'  : 'SwerveControl/Subsystem/PID Controller/N Copy'
-//  '<S66>'  : 'SwerveControl/Subsystem/PID Controller/N Gain'
-//  '<S67>'  : 'SwerveControl/Subsystem/PID Controller/P Copy'
-//  '<S68>'  : 'SwerveControl/Subsystem/PID Controller/Parallel P Gain'
-//  '<S69>'  : 'SwerveControl/Subsystem/PID Controller/Reset Signal'
-//  '<S70>'  : 'SwerveControl/Subsystem/PID Controller/Saturation'
-//  '<S71>'  : 'SwerveControl/Subsystem/PID Controller/Saturation Fdbk'
-//  '<S72>'  : 'SwerveControl/Subsystem/PID Controller/Sum'
-//  '<S73>'  : 'SwerveControl/Subsystem/PID Controller/Sum Fdbk'
-//  '<S74>'  : 'SwerveControl/Subsystem/PID Controller/Tracking Mode'
-//  '<S75>'  : 'SwerveControl/Subsystem/PID Controller/Tracking Mode Sum'
-//  '<S76>'  : 'SwerveControl/Subsystem/PID Controller/Tsamp - Integral'
-//  '<S77>'  : 'SwerveControl/Subsystem/PID Controller/Tsamp - Ngain'
-//  '<S78>'  : 'SwerveControl/Subsystem/PID Controller/postSat Signal'
-//  '<S79>'  : 'SwerveControl/Subsystem/PID Controller/preInt Signal'
-//  '<S80>'  : 'SwerveControl/Subsystem/PID Controller/preSat Signal'
-//  '<S81>'  : 'SwerveControl/Subsystem/PID Controller/Anti-windup/Disabled'
-//  '<S82>'  : 'SwerveControl/Subsystem/PID Controller/D Gain/Disabled'
-//  '<S83>'  : 'SwerveControl/Subsystem/PID Controller/External Derivative/Disabled'
-//  '<S84>'  : 'SwerveControl/Subsystem/PID Controller/Filter/Disabled'
-//  '<S85>'  : 'SwerveControl/Subsystem/PID Controller/Filter ICs/Disabled'
-//  '<S86>'  : 'SwerveControl/Subsystem/PID Controller/I Gain/Disabled'
-//  '<S87>'  : 'SwerveControl/Subsystem/PID Controller/Ideal P Gain/Passthrough'
-//  '<S88>'  : 'SwerveControl/Subsystem/PID Controller/Ideal P Gain Fdbk/Disabled'
-//  '<S89>'  : 'SwerveControl/Subsystem/PID Controller/Integrator/Disabled'
-//  '<S90>'  : 'SwerveControl/Subsystem/PID Controller/Integrator ICs/Disabled'
-//  '<S91>'  : 'SwerveControl/Subsystem/PID Controller/N Copy/Disabled wSignal Specification'
-//  '<S92>'  : 'SwerveControl/Subsystem/PID Controller/N Gain/Disabled'
-//  '<S93>'  : 'SwerveControl/Subsystem/PID Controller/P Copy/Disabled'
-//  '<S94>'  : 'SwerveControl/Subsystem/PID Controller/Parallel P Gain/Internal Parameters'
-//  '<S95>'  : 'SwerveControl/Subsystem/PID Controller/Reset Signal/Disabled'
-//  '<S96>'  : 'SwerveControl/Subsystem/PID Controller/Saturation/Enabled'
-//  '<S97>'  : 'SwerveControl/Subsystem/PID Controller/Saturation Fdbk/Disabled'
-//  '<S98>'  : 'SwerveControl/Subsystem/PID Controller/Sum/Passthrough_P'
-//  '<S99>'  : 'SwerveControl/Subsystem/PID Controller/Sum Fdbk/Disabled'
-//  '<S100>' : 'SwerveControl/Subsystem/PID Controller/Tracking Mode/Disabled'
-//  '<S101>' : 'SwerveControl/Subsystem/PID Controller/Tracking Mode Sum/Passthrough'
-//  '<S102>' : 'SwerveControl/Subsystem/PID Controller/Tsamp - Integral/TsSignalSpecification'
-//  '<S103>' : 'SwerveControl/Subsystem/PID Controller/Tsamp - Ngain/Passthrough'
-//  '<S104>' : 'SwerveControl/Subsystem/PID Controller/postSat Signal/Forward_Path'
-//  '<S105>' : 'SwerveControl/Subsystem/PID Controller/preInt Signal/Internal PreInt'
-//  '<S106>' : 'SwerveControl/Subsystem/PID Controller/preSat Signal/Forward_Path'
+//  '<S1>'   : 'SwerveControl/Chassis_Control_Enabled'
+//  '<S2>'   : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control'
+//  '<S3>'   : 'SwerveControl/Chassis_Control_Enabled/2_Swerve_Kinematics'
+//  '<S4>'   : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control'
+//  '<S5>'   : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/Heading_StateMachine'
+//  '<S6>'   : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller'
+//  '<S7>'   : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Anti-windup'
+//  '<S8>'   : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/D Gain'
+//  '<S9>'   : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/External Derivative'
+//  '<S10>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Filter'
+//  '<S11>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Filter ICs'
+//  '<S12>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/I Gain'
+//  '<S13>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Ideal P Gain'
+//  '<S14>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Ideal P Gain Fdbk'
+//  '<S15>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Integrator'
+//  '<S16>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Integrator ICs'
+//  '<S17>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/N Copy'
+//  '<S18>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/N Gain'
+//  '<S19>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/P Copy'
+//  '<S20>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Parallel P Gain'
+//  '<S21>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Reset Signal'
+//  '<S22>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Saturation'
+//  '<S23>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Saturation Fdbk'
+//  '<S24>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Sum'
+//  '<S25>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Sum Fdbk'
+//  '<S26>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tracking Mode'
+//  '<S27>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tracking Mode Sum'
+//  '<S28>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tsamp - Integral'
+//  '<S29>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tsamp - Ngain'
+//  '<S30>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/postSat Signal'
+//  '<S31>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/preInt Signal'
+//  '<S32>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/preSat Signal'
+//  '<S33>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Anti-windup/Disabled'
+//  '<S34>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/D Gain/Disabled'
+//  '<S35>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/External Derivative/Disabled'
+//  '<S36>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Filter/Disabled'
+//  '<S37>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Filter ICs/Disabled'
+//  '<S38>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/I Gain/Disabled'
+//  '<S39>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Ideal P Gain/Passthrough'
+//  '<S40>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Ideal P Gain Fdbk/Disabled'
+//  '<S41>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Integrator/Disabled'
+//  '<S42>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Integrator ICs/Disabled'
+//  '<S43>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/N Copy/Disabled wSignal Specification'
+//  '<S44>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/N Gain/Disabled'
+//  '<S45>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/P Copy/Disabled'
+//  '<S46>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Parallel P Gain/Internal Parameters'
+//  '<S47>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Reset Signal/Disabled'
+//  '<S48>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Saturation/Enabled'
+//  '<S49>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Saturation Fdbk/Disabled'
+//  '<S50>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Sum/Passthrough_P'
+//  '<S51>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Sum Fdbk/Disabled'
+//  '<S52>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tracking Mode/Disabled'
+//  '<S53>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tracking Mode Sum/Passthrough'
+//  '<S54>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tsamp - Integral/TsSignalSpecification'
+//  '<S55>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/Tsamp - Ngain/Passthrough'
+//  '<S56>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/postSat Signal/Forward_Path'
+//  '<S57>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/preInt Signal/Internal PreInt'
+//  '<S58>'  : 'SwerveControl/Chassis_Control_Enabled/1_Heading_Control/PID Controller/preSat Signal/Forward_Path'
+//  '<S59>'  : 'SwerveControl/Chassis_Control_Enabled/2_Swerve_Kinematics/Swerve Control'
+//  '<S60>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Accel_Feedforward'
+//  '<S61>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1'
+//  '<S62>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2'
+//  '<S63>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3'
+//  '<S64>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4'
+//  '<S65>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Wheel_Sync_Current'
+//  '<S66>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Accel_Feedforward/Discrete Derivative'
+//  '<S67>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC'
+//  '<S68>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/error feedback'
+//  '<S69>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/extended state observer'
+//  '<S70>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/input saturation'
+//  '<S71>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/rZOH'
+//  '<S72>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/yZOH'
+//  '<S73>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/error feedback/first order'
+//  '<S74>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/extended state observer/discrete time'
+//  '<S75>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/input saturation/enabled'
+//  '<S76>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/rZOH/enabled'
+//  '<S77>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control1/ADRC/yZOH/enabled'
+//  '<S78>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC'
+//  '<S79>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/error feedback'
+//  '<S80>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/extended state observer'
+//  '<S81>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/input saturation'
+//  '<S82>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/rZOH'
+//  '<S83>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/yZOH'
+//  '<S84>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/error feedback/first order'
+//  '<S85>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/extended state observer/discrete time'
+//  '<S86>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/input saturation/enabled'
+//  '<S87>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/rZOH/enabled'
+//  '<S88>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control2/ADRC/yZOH/enabled'
+//  '<S89>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC'
+//  '<S90>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/error feedback'
+//  '<S91>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/extended state observer'
+//  '<S92>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/input saturation'
+//  '<S93>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/rZOH'
+//  '<S94>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/yZOH'
+//  '<S95>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/error feedback/first order'
+//  '<S96>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/extended state observer/discrete time'
+//  '<S97>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/input saturation/enabled'
+//  '<S98>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/rZOH/enabled'
+//  '<S99>'  : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control3/ADRC/yZOH/enabled'
+//  '<S100>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC'
+//  '<S101>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/error feedback'
+//  '<S102>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/extended state observer'
+//  '<S103>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/input saturation'
+//  '<S104>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/rZOH'
+//  '<S105>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/yZOH'
+//  '<S106>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/error feedback/first order'
+//  '<S107>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/extended state observer/discrete time'
+//  '<S108>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/input saturation/enabled'
+//  '<S109>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/rZOH/enabled'
+//  '<S110>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Active Disturbance Rejection Control4/ADRC/yZOH/enabled'
+//  '<S111>' : 'SwerveControl/Chassis_Control_Enabled/3_Wheel_Drive_Control/Wheel_Sync_Current/Sync_Current_Calc'
 
 #endif                                 // SwerveControl_h_
 

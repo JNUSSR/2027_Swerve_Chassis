@@ -7,9 +7,9 @@
 //
 // Code generated for Simulink model 'SwerveControl'.
 //
-// Model version                  : 1.20
+// Model version                  : 1.26
 // Simulink Coder version         : 24.2 (R2024b) 21-Jun-2024
-// C/C++ source code generated on : Fri Dec  4 21:20:06 2026
+// C/C++ source code generated on : Wed Dec 16 14:44:03 2026
 //
 // Target selection: ert.tlc
 // Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -87,11 +87,11 @@ float rt_atan2f_snf(float u0, float u1)
 // Model step function
 void SwerveController::step()
 {
+  float best_continuity;
+  float continuity;
+  float cost;
+  float distance;
   float mode;
-  float old_position_idx_0;
-  float old_position_idx_1;
-  float old_position_idx_2;
-  float old_position_idx_3;
   float rtb_Subtract;
   float rtb_Subtract_a;
   float rtb_Subtract_g;
@@ -100,218 +100,215 @@ void SwerveController::step()
   int32_t k;
   int32_t qY_0;
   uint32_t qY;
-  bool tied;
-  static const float d_y[4]{ 0.34F, -0.34F, -0.34F, 0.34F };
-
-  static const float c_x[4]{ 0.34F, 0.34F, -0.34F, -0.34F };
-
   bool exitg1;
+  bool tied;
 
   // Reset subsysRan breadcrumbs
-  srClearBC(SwerveControl_DW.Subsystem_SubsysRanBC);
+  srClearBC(SwerveControl_DW.Chassis_Control_Enabled_SubsysR);
 
-  // Outputs for Enabled SubSystem: '<Root>/Subsystem' incorporates:
+  // Outputs for Enabled SubSystem: '<Root>/Chassis_Control_Enabled' incorporates:
   //   EnablePort: '<S1>/Chassis_Input_Bus1'
 
   // Inport generated from: '<Root>/In Bus Element3'
   if (SwerveControl_U.Chassis_Input_Bus_enable) {
-    if (static_cast<bool>(static_cast<int32_t>(SwerveControl_DW.Subsystem_MODE) ^
-                          1)) {
-      // InitializeConditions for UnitDelay: '<S18>/Unit Delay'
+    if (static_cast<bool>(static_cast<int32_t>
+                          (SwerveControl_DW.Chassis_Control_Enabled_MODE) ^ 1))
+    {
+      // InitializeConditions for UnitDelay: '<S74>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE[0] =
         SwerveControl_P.UnitDelay_InitialCondition;
 
-      // InitializeConditions for UnitDelay: '<S29>/Unit Delay'
+      // InitializeConditions for UnitDelay: '<S85>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE_p[0] =
         SwerveControl_P.UnitDelay_InitialCondition_o;
 
-      // InitializeConditions for UnitDelay: '<S40>/Unit Delay'
+      // InitializeConditions for UnitDelay: '<S96>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE_m[0] =
         SwerveControl_P.UnitDelay_InitialCondition_e;
 
-      // InitializeConditions for UnitDelay: '<S51>/Unit Delay'
+      // InitializeConditions for UnitDelay: '<S107>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE_mk[0] =
         SwerveControl_P.UnitDelay_InitialCondition_l;
 
-      // InitializeConditions for UnitDelay: '<S18>/Unit Delay'
+      // InitializeConditions for UnitDelay: '<S74>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE[1] =
         SwerveControl_P.UnitDelay_InitialCondition;
 
-      // InitializeConditions for UnitDelay: '<S29>/Unit Delay'
+      // InitializeConditions for UnitDelay: '<S85>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE_p[1] =
         SwerveControl_P.UnitDelay_InitialCondition_o;
 
-      // InitializeConditions for UnitDelay: '<S40>/Unit Delay'
+      // InitializeConditions for UnitDelay: '<S96>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE_m[1] =
         SwerveControl_P.UnitDelay_InitialCondition_e;
 
-      // InitializeConditions for UnitDelay: '<S51>/Unit Delay'
+      // InitializeConditions for UnitDelay: '<S107>/Unit Delay'
       SwerveControl_DW.UnitDelay_DSTATE_mk[1] =
         SwerveControl_P.UnitDelay_InitialCondition_l;
 
-      // InitializeConditions for UnitDelay: '<S6>/UD'
+      // InitializeConditions for UnitDelay: '<S66>/UD'
       //
-      //  Block description for '<S6>/UD':
+      //  Block description for '<S66>/UD':
       //
       //   Store in Global RAM
 
       SwerveControl_DW.UD_DSTATE[0] =
         SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-      // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+      // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
       SwerveControl_DW.DiscreteFilter_states[0] =
         SwerveControl_P.DiscreteFilter_InitialStates;
 
-      // InitializeConditions for UnitDelay: '<S6>/UD'
+      // InitializeConditions for UnitDelay: '<S66>/UD'
       //
-      //  Block description for '<S6>/UD':
+      //  Block description for '<S66>/UD':
       //
       //   Store in Global RAM
 
       SwerveControl_DW.UD_DSTATE[1] =
         SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-      // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+      // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
       SwerveControl_DW.DiscreteFilter_states[1] =
         SwerveControl_P.DiscreteFilter_InitialStates;
 
-      // InitializeConditions for UnitDelay: '<S6>/UD'
+      // InitializeConditions for UnitDelay: '<S66>/UD'
       //
-      //  Block description for '<S6>/UD':
+      //  Block description for '<S66>/UD':
       //
       //   Store in Global RAM
 
       SwerveControl_DW.UD_DSTATE[2] =
         SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-      // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+      // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
       SwerveControl_DW.DiscreteFilter_states[2] =
         SwerveControl_P.DiscreteFilter_InitialStates;
 
-      // InitializeConditions for UnitDelay: '<S6>/UD'
+      // InitializeConditions for UnitDelay: '<S66>/UD'
       //
-      //  Block description for '<S6>/UD':
+      //  Block description for '<S66>/UD':
       //
       //   Store in Global RAM
 
       SwerveControl_DW.UD_DSTATE[3] =
         SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-      // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+      // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
       SwerveControl_DW.DiscreteFilter_states[3] =
         SwerveControl_P.DiscreteFilter_InitialStates;
 
-      // InitializeConditions for Delay: '<S44>/Delay'
+      // InitializeConditions for Delay: '<S100>/Delay'
       SwerveControl_DW.Delay_DSTATE[0] = SwerveControl_P.Delay_InitialCondition;
 
-      // InitializeConditions for Delay: '<S33>/Delay'
+      // InitializeConditions for Delay: '<S89>/Delay'
       SwerveControl_DW.Delay_DSTATE_l[0] =
         SwerveControl_P.Delay_InitialCondition_m;
 
-      // InitializeConditions for Delay: '<S22>/Delay'
+      // InitializeConditions for Delay: '<S78>/Delay'
       SwerveControl_DW.Delay_DSTATE_g[0] =
         SwerveControl_P.Delay_InitialCondition_j;
 
-      // InitializeConditions for Delay: '<S11>/Delay'
+      // InitializeConditions for Delay: '<S67>/Delay'
       SwerveControl_DW.Delay_DSTATE_b[0] =
         SwerveControl_P.Delay_InitialCondition_d;
 
-      // InitializeConditions for Delay: '<S44>/Delay'
+      // InitializeConditions for Delay: '<S100>/Delay'
       SwerveControl_DW.Delay_DSTATE[1] = SwerveControl_P.Delay_InitialCondition;
 
-      // InitializeConditions for Delay: '<S33>/Delay'
+      // InitializeConditions for Delay: '<S89>/Delay'
       SwerveControl_DW.Delay_DSTATE_l[1] =
         SwerveControl_P.Delay_InitialCondition_m;
 
-      // InitializeConditions for Delay: '<S22>/Delay'
+      // InitializeConditions for Delay: '<S78>/Delay'
       SwerveControl_DW.Delay_DSTATE_g[1] =
         SwerveControl_P.Delay_InitialCondition_j;
 
-      // InitializeConditions for Delay: '<S11>/Delay'
+      // InitializeConditions for Delay: '<S67>/Delay'
       SwerveControl_DW.Delay_DSTATE_b[1] =
         SwerveControl_P.Delay_InitialCondition_d;
 
-      // SystemReset for MATLAB Function: '<S1>/MATLAB Function1'
+      // SystemReset for MATLAB Function: '<S2>/Heading_StateMachine'
       SwerveControl_DW.yaw_latch_not_empty = false;
       SwerveControl_DW.settle_ticks = 0U;
 
-      // SystemReset for MATLAB Function: '<S1>/Swerve Control'
+      // SystemReset for MATLAB Function: '<S3>/Swerve Control'
       SwerveControl_DW.position_not_empty = false;
-      SwerveControl_DW.Subsystem_MODE = true;
+      SwerveControl_DW.Chassis_Control_Enabled_MODE = true;
     }
 
-    // Sum: '<S18>/Subtract' incorporates:
-    //   Gain: '<S18>/Gain'
+    // Sum: '<S74>/Subtract' incorporates:
+    //   Gain: '<S74>/Gain'
     //   Inport generated from: '<Root>/In Bus Element2'
-    //   UnitDelay: '<S18>/Unit Delay'
+    //   UnitDelay: '<S74>/Unit Delay'
 
     rtb_Subtract = SwerveControl_U.Chassis_Input_Bus_dji_vel[0] -
       (SwerveControl_P.Gain_Gain[0] * SwerveControl_DW.UnitDelay_DSTATE[0] +
        SwerveControl_P.Gain_Gain[1] * SwerveControl_DW.UnitDelay_DSTATE[1]);
 
-    // Sum: '<S18>/Add' incorporates:
-    //   Gain: '<S18>/Gain1'
-    //   UnitDelay: '<S18>/Unit Delay'
+    // Sum: '<S74>/Add' incorporates:
+    //   Gain: '<S74>/Gain1'
+    //   UnitDelay: '<S74>/Unit Delay'
 
     SwerveControl_B.xhat[0] = SwerveControl_P.Gain1_Gain[0] * rtb_Subtract +
       SwerveControl_DW.UnitDelay_DSTATE[0];
     SwerveControl_B.xhat[1] = SwerveControl_P.Gain1_Gain[1] * rtb_Subtract +
       SwerveControl_DW.UnitDelay_DSTATE[1];
 
-    // Sum: '<S29>/Subtract' incorporates:
-    //   Gain: '<S29>/Gain'
+    // Sum: '<S85>/Subtract' incorporates:
+    //   Gain: '<S85>/Gain'
     //   Inport generated from: '<Root>/In Bus Element2'
-    //   UnitDelay: '<S29>/Unit Delay'
+    //   UnitDelay: '<S85>/Unit Delay'
 
     rtb_Subtract_jp = SwerveControl_U.Chassis_Input_Bus_dji_vel[1] -
       (SwerveControl_P.Gain_Gain_e[0] * SwerveControl_DW.UnitDelay_DSTATE_p[0] +
        SwerveControl_P.Gain_Gain_e[1] * SwerveControl_DW.UnitDelay_DSTATE_p[1]);
 
-    // Sum: '<S29>/Add' incorporates:
-    //   Gain: '<S29>/Gain1'
-    //   UnitDelay: '<S29>/Unit Delay'
+    // Sum: '<S85>/Add' incorporates:
+    //   Gain: '<S85>/Gain1'
+    //   UnitDelay: '<S85>/Unit Delay'
 
     SwerveControl_B.xhat_h[0] = SwerveControl_P.Gain1_Gain_a[0] *
       rtb_Subtract_jp + SwerveControl_DW.UnitDelay_DSTATE_p[0];
     SwerveControl_B.xhat_h[1] = SwerveControl_P.Gain1_Gain_a[1] *
       rtb_Subtract_jp + SwerveControl_DW.UnitDelay_DSTATE_p[1];
 
-    // Sum: '<S40>/Subtract' incorporates:
-    //   Gain: '<S40>/Gain'
+    // Sum: '<S96>/Subtract' incorporates:
+    //   Gain: '<S96>/Gain'
     //   Inport generated from: '<Root>/In Bus Element2'
-    //   UnitDelay: '<S40>/Unit Delay'
+    //   UnitDelay: '<S96>/Unit Delay'
 
     rtb_Subtract_g = SwerveControl_U.Chassis_Input_Bus_dji_vel[2] -
       (SwerveControl_P.Gain_Gain_o[0] * SwerveControl_DW.UnitDelay_DSTATE_m[0] +
        SwerveControl_P.Gain_Gain_o[1] * SwerveControl_DW.UnitDelay_DSTATE_m[1]);
 
-    // Sum: '<S40>/Add' incorporates:
-    //   Gain: '<S40>/Gain1'
-    //   UnitDelay: '<S40>/Unit Delay'
+    // Sum: '<S96>/Add' incorporates:
+    //   Gain: '<S96>/Gain1'
+    //   UnitDelay: '<S96>/Unit Delay'
 
     SwerveControl_B.xhat_b[0] = SwerveControl_P.Gain1_Gain_k[0] * rtb_Subtract_g
       + SwerveControl_DW.UnitDelay_DSTATE_m[0];
     SwerveControl_B.xhat_b[1] = SwerveControl_P.Gain1_Gain_k[1] * rtb_Subtract_g
       + SwerveControl_DW.UnitDelay_DSTATE_m[1];
 
-    // Sum: '<S51>/Subtract' incorporates:
-    //   Gain: '<S51>/Gain'
+    // Sum: '<S107>/Subtract' incorporates:
+    //   Gain: '<S107>/Gain'
     //   Inport generated from: '<Root>/In Bus Element2'
-    //   UnitDelay: '<S51>/Unit Delay'
+    //   UnitDelay: '<S107>/Unit Delay'
 
     rtb_Subtract_a = SwerveControl_U.Chassis_Input_Bus_dji_vel[3] -
       (SwerveControl_P.Gain_Gain_c[0] * SwerveControl_DW.UnitDelay_DSTATE_mk[0]
        + SwerveControl_P.Gain_Gain_c[1] * SwerveControl_DW.UnitDelay_DSTATE_mk[1]);
 
-    // Sum: '<S51>/Add' incorporates:
-    //   Gain: '<S51>/Gain1'
-    //   UnitDelay: '<S51>/Unit Delay'
+    // Sum: '<S107>/Add' incorporates:
+    //   Gain: '<S107>/Gain1'
+    //   UnitDelay: '<S107>/Unit Delay'
 
     mode = SwerveControl_P.Gain1_Gain_aw[0] * rtb_Subtract_a +
       SwerveControl_DW.UnitDelay_DSTATE_mk[0];
     SwerveControl_B.xhat_l[0] = mode;
 
-    // SignalConversion generated from: '<S1>/Mux1'
+    // SignalConversion generated from: '<S4>/Mux1'
     SwerveControl_B.TmpSignalConversionAtTAQSigLogg[0] = SwerveControl_B.xhat[0];
     SwerveControl_B.TmpSignalConversionAtTAQSigLogg[2] = SwerveControl_B.xhat_h
       [0];
@@ -319,15 +316,15 @@ void SwerveController::step()
       [0];
     SwerveControl_B.TmpSignalConversionAtTAQSigLogg[6] = mode;
 
-    // Sum: '<S51>/Add' incorporates:
-    //   Gain: '<S51>/Gain1'
-    //   UnitDelay: '<S51>/Unit Delay'
+    // Sum: '<S107>/Add' incorporates:
+    //   Gain: '<S107>/Gain1'
+    //   UnitDelay: '<S107>/Unit Delay'
 
     mode = SwerveControl_P.Gain1_Gain_aw[1] * rtb_Subtract_a +
       SwerveControl_DW.UnitDelay_DSTATE_mk[1];
     SwerveControl_B.xhat_l[1] = mode;
 
-    // SignalConversion generated from: '<S1>/Mux1'
+    // SignalConversion generated from: '<S4>/Mux1'
     SwerveControl_B.TmpSignalConversionAtTAQSigLogg[1] = SwerveControl_B.xhat[1];
     SwerveControl_B.TmpSignalConversionAtTAQSigLogg[3] = SwerveControl_B.xhat_h
       [1];
@@ -335,7 +332,7 @@ void SwerveController::step()
       [1];
     SwerveControl_B.TmpSignalConversionAtTAQSigLogg[7] = mode;
 
-    // MATLAB Function: '<S1>/MATLAB Function1' incorporates:
+    // MATLAB Function: '<S2>/Heading_StateMachine' incorporates:
     //   Inport generated from: '<Root>/In Bus Element5'
     //   Inport generated from: '<Root>/In Bus Element'
     //   Inport generated from: '<Root>/In Bus Element4'
@@ -399,8 +396,8 @@ void SwerveController::step()
 
     SwerveControl_B.target_yaw = SwerveControl_DW.yaw_latch;
 
-    // MultiPortSwitch: '<S1>/Multiport Switch' incorporates:
-    //   Constant: '<S1>/Constant'
+    // MultiPortSwitch: '<S2>/Mode_Wz_Switch' incorporates:
+    //   Constant: '<S2>/Constant'
     //   Inport generated from: '<Root>/In Bus Element'
 
     switch (static_cast<int32_t>(mode)) {
@@ -413,44 +410,51 @@ void SwerveController::step()
       break;
 
      default:
-      // DeadZone: '<S1>/Dead Zone' incorporates:
-      //   MATLAB Function: '<S1>/MATLAB Function1'
+      // DeadZone: '<S2>/Dead Zone' incorporates:
+      //   MATLAB Function: '<S2>/Heading_StateMachine'
 
       if (SwerveControl_B.speed > SwerveControl_P.DeadZone_End) {
-        SwerveControl_B.error = SwerveControl_B.speed -
+        SwerveControl_B.vy = SwerveControl_B.speed -
           SwerveControl_P.DeadZone_End;
       } else if (SwerveControl_B.speed >= SwerveControl_P.DeadZone_Start) {
-        SwerveControl_B.error = 0.0F;
+        SwerveControl_B.vy = 0.0F;
       } else {
-        SwerveControl_B.error = SwerveControl_B.speed -
+        SwerveControl_B.vy = SwerveControl_B.speed -
           SwerveControl_P.DeadZone_Start;
       }
 
-      // Gain: '<S94>/Proportional Gain' incorporates:
-      //   DeadZone: '<S1>/Dead Zone'
+      // Gain: '<S46>/Proportional Gain' incorporates:
+      //   DeadZone: '<S2>/Dead Zone'
 
-      mode = SwerveControl_P.PIDController_P * SwerveControl_B.error;
+      mode = SwerveControl_P.PIDController_P * SwerveControl_B.vy;
 
-      // Saturate: '<S96>/Saturation'
+      // Saturate: '<S48>/Saturation'
       if (mode > SwerveControl_P.PIDController_UpperSaturationLi) {
         mode = SwerveControl_P.PIDController_UpperSaturationLi;
       } else if (mode < SwerveControl_P.PIDController_LowerSaturationLi) {
         mode = SwerveControl_P.PIDController_LowerSaturationLi;
       }
 
-      // End of Saturate: '<S96>/Saturation'
+      // End of Saturate: '<S48>/Saturation'
       break;
     }
 
-    // End of MultiPortSwitch: '<S1>/Multiport Switch'
+    // End of MultiPortSwitch: '<S2>/Mode_Wz_Switch'
 
-    // MATLAB Function: '<S1>/Swerve Control' incorporates:
-    //   Assignment: '<S1>/Assignment'
-    //   Constant: '<S1>/Steering Offset'
+    // MATLAB Function: '<S3>/Swerve Control' incorporates:
+    //   Assignment: '<S2>/Assignment'
     //   Inport generated from: '<Root>/In Bus Element1'
     //   Inport generated from: '<Root>/In Bus Element'
-    //   SignalConversion generated from: '<S1>/Assignment'
+    //   SignalConversion generated from: '<S2>/Assignment'
 
+    SwerveControl_B.dm_kp[0] = SwerveControl_P.u_Swerve_Kinematics_SteerKp;
+    SwerveControl_B.dm_kd[0] = SwerveControl_P.u_Swerve_Kinematics_SteerKd;
+    SwerveControl_B.dm_kp[1] = SwerveControl_P.u_Swerve_Kinematics_SteerKp;
+    SwerveControl_B.dm_kd[1] = SwerveControl_P.u_Swerve_Kinematics_SteerKd;
+    SwerveControl_B.dm_kp[2] = SwerveControl_P.u_Swerve_Kinematics_SteerKp;
+    SwerveControl_B.dm_kd[2] = SwerveControl_P.u_Swerve_Kinematics_SteerKd;
+    SwerveControl_B.dm_kp[3] = SwerveControl_P.u_Swerve_Kinematics_SteerKp;
+    SwerveControl_B.dm_kd[3] = SwerveControl_P.u_Swerve_Kinematics_SteerKd;
     if (static_cast<bool>(static_cast<int32_t>
                           (SwerveControl_DW.position_not_empty) ^ 1)) {
       SwerveControl_DW.position_not_empty = true;
@@ -460,103 +464,120 @@ void SwerveController::step()
       SwerveControl_DW.target[0] = 0.0F;
       SwerveControl_DW.holding[0] = true;
       SwerveControl_DW.drive[0] = 0.0F;
+      SwerveControl_B.raw_command[0] = SwerveControl_U.Chassis_Input_Bus_dm_pos
+        [0];
       SwerveControl_B.steer_ff[0] = 0.0F;
+      SwerveControl_B.theta_actual[0] = 0.0F;
       SwerveControl_DW.position[1] = SwerveControl_U.Chassis_Input_Bus_dm_pos[1];
       SwerveControl_DW.target[1] = 0.0F;
       SwerveControl_DW.holding[1] = true;
       SwerveControl_DW.drive[1] = 0.0F;
+      SwerveControl_B.raw_command[1] = SwerveControl_U.Chassis_Input_Bus_dm_pos
+        [1];
       SwerveControl_B.steer_ff[1] = 0.0F;
+      SwerveControl_B.theta_actual[1] = 0.0F;
       SwerveControl_DW.position[2] = SwerveControl_U.Chassis_Input_Bus_dm_pos[2];
       SwerveControl_DW.target[2] = 0.0F;
       SwerveControl_DW.holding[2] = true;
       SwerveControl_DW.drive[2] = 0.0F;
+      SwerveControl_B.raw_command[2] = SwerveControl_U.Chassis_Input_Bus_dm_pos
+        [2];
       SwerveControl_B.steer_ff[2] = 0.0F;
+      SwerveControl_B.theta_actual[2] = 0.0F;
       SwerveControl_DW.position[3] = SwerveControl_U.Chassis_Input_Bus_dm_pos[3];
       SwerveControl_DW.target[3] = 0.0F;
       SwerveControl_DW.holding[3] = true;
       SwerveControl_DW.drive[3] = 0.0F;
+      SwerveControl_B.raw_command[3] = SwerveControl_U.Chassis_Input_Bus_dm_pos
+        [3];
       SwerveControl_B.steer_ff[3] = 0.0F;
+      SwerveControl_B.theta_actual[3] = 0.0F;
       SwerveControl_B.ready = false;
     } else {
-      old_position_idx_0 = SwerveControl_DW.position[0];
+      SwerveControl_B.steer_ff[0] = SwerveControl_DW.position[0];
       SwerveControl_B.theta_actual[0] =
         -(SwerveControl_U.Chassis_Input_Bus_dm_pos[0] -
-          SwerveControl_P.SteeringOffset_Value[0]);
-      old_position_idx_1 = SwerveControl_DW.position[1];
+          SwerveControl_P.u_Swerve_Kinematics_SteeringOff[0]);
+      SwerveControl_B.steer_ff[1] = SwerveControl_DW.position[1];
       SwerveControl_B.theta_actual[1] =
         -(SwerveControl_U.Chassis_Input_Bus_dm_pos[1] -
-          SwerveControl_P.SteeringOffset_Value[1]);
-      old_position_idx_2 = SwerveControl_DW.position[2];
+          SwerveControl_P.u_Swerve_Kinematics_SteeringOff[1]);
+      SwerveControl_B.steer_ff[2] = SwerveControl_DW.position[2];
       SwerveControl_B.theta_actual[2] =
         -(SwerveControl_U.Chassis_Input_Bus_dm_pos[2] -
-          SwerveControl_P.SteeringOffset_Value[2]);
-      old_position_idx_3 = SwerveControl_DW.position[3];
+          SwerveControl_P.u_Swerve_Kinematics_SteeringOff[2]);
+      SwerveControl_B.steer_ff[3] = SwerveControl_DW.position[3];
       SwerveControl_B.theta_actual[3] =
         -(SwerveControl_U.Chassis_Input_Bus_dm_pos[3] -
-          SwerveControl_P.SteeringOffset_Value[3]);
+          SwerveControl_P.u_Swerve_Kinematics_SteeringOff[3]);
       if (static_cast<bool>(static_cast<int32_t>(SwerveControl_DW.homed) ^ 1)) {
-        mode = SwerveControl_P.SteeringOffset_Value[0] -
-          SwerveControl_DW.position[0];
-        if (std::abs(mode) <= 0.002F) {
-          SwerveControl_DW.position[0] = SwerveControl_P.SteeringOffset_Value[0];
+        mode = SwerveControl_P.u_Swerve_Kinematics_HomeRate * 0.001F;
+        SwerveControl_B.speed = SwerveControl_P.u_Swerve_Kinematics_SteeringOff
+          [0] - SwerveControl_DW.position[0];
+        if (std::abs(SwerveControl_B.speed) <= mode) {
+          SwerveControl_DW.position[0] =
+            SwerveControl_P.u_Swerve_Kinematics_SteeringOff[0];
         } else {
-          if (std::isnan(mode)) {
-            SwerveControl_B.error = (rtNaNF);
-          } else if (mode < 0.0F) {
-            SwerveControl_B.error = -1.0F;
+          if (std::isnan(SwerveControl_B.speed)) {
+            SwerveControl_B.vy = (rtNaNF);
+          } else if (SwerveControl_B.speed < 0.0F) {
+            SwerveControl_B.vy = -1.0F;
           } else {
-            SwerveControl_B.error = (mode > 0.0F);
+            SwerveControl_B.vy = (SwerveControl_B.speed > 0.0F);
           }
 
-          SwerveControl_DW.position[0] += SwerveControl_B.error * 0.002F;
+          SwerveControl_DW.position[0] += SwerveControl_B.vy * mode;
         }
 
-        mode = SwerveControl_P.SteeringOffset_Value[1] -
-          SwerveControl_DW.position[1];
-        if (std::abs(mode) <= 0.002F) {
-          SwerveControl_DW.position[1] = SwerveControl_P.SteeringOffset_Value[1];
+        SwerveControl_B.speed = SwerveControl_P.u_Swerve_Kinematics_SteeringOff
+          [1] - SwerveControl_DW.position[1];
+        if (std::abs(SwerveControl_B.speed) <= mode) {
+          SwerveControl_DW.position[1] =
+            SwerveControl_P.u_Swerve_Kinematics_SteeringOff[1];
         } else {
-          if (std::isnan(mode)) {
-            SwerveControl_B.error = (rtNaNF);
-          } else if (mode < 0.0F) {
-            SwerveControl_B.error = -1.0F;
+          if (std::isnan(SwerveControl_B.speed)) {
+            SwerveControl_B.vy = (rtNaNF);
+          } else if (SwerveControl_B.speed < 0.0F) {
+            SwerveControl_B.vy = -1.0F;
           } else {
-            SwerveControl_B.error = (mode > 0.0F);
+            SwerveControl_B.vy = (SwerveControl_B.speed > 0.0F);
           }
 
-          SwerveControl_DW.position[1] += SwerveControl_B.error * 0.002F;
+          SwerveControl_DW.position[1] += SwerveControl_B.vy * mode;
         }
 
-        mode = SwerveControl_P.SteeringOffset_Value[2] -
-          SwerveControl_DW.position[2];
-        if (std::abs(mode) <= 0.002F) {
-          SwerveControl_DW.position[2] = SwerveControl_P.SteeringOffset_Value[2];
+        SwerveControl_B.speed = SwerveControl_P.u_Swerve_Kinematics_SteeringOff
+          [2] - SwerveControl_DW.position[2];
+        if (std::abs(SwerveControl_B.speed) <= mode) {
+          SwerveControl_DW.position[2] =
+            SwerveControl_P.u_Swerve_Kinematics_SteeringOff[2];
         } else {
-          if (std::isnan(mode)) {
-            SwerveControl_B.error = (rtNaNF);
-          } else if (mode < 0.0F) {
-            SwerveControl_B.error = -1.0F;
+          if (std::isnan(SwerveControl_B.speed)) {
+            SwerveControl_B.vy = (rtNaNF);
+          } else if (SwerveControl_B.speed < 0.0F) {
+            SwerveControl_B.vy = -1.0F;
           } else {
-            SwerveControl_B.error = (mode > 0.0F);
+            SwerveControl_B.vy = (SwerveControl_B.speed > 0.0F);
           }
 
-          SwerveControl_DW.position[2] += SwerveControl_B.error * 0.002F;
+          SwerveControl_DW.position[2] += SwerveControl_B.vy * mode;
         }
 
-        mode = SwerveControl_P.SteeringOffset_Value[3] -
-          SwerveControl_DW.position[3];
-        if (std::abs(mode) <= 0.002F) {
-          SwerveControl_DW.position[3] = SwerveControl_P.SteeringOffset_Value[3];
+        SwerveControl_B.speed = SwerveControl_P.u_Swerve_Kinematics_SteeringOff
+          [3] - SwerveControl_DW.position[3];
+        if (std::abs(SwerveControl_B.speed) <= mode) {
+          SwerveControl_DW.position[3] =
+            SwerveControl_P.u_Swerve_Kinematics_SteeringOff[3];
         } else {
-          if (std::isnan(mode)) {
-            SwerveControl_B.error = (rtNaNF);
-          } else if (mode < 0.0F) {
-            SwerveControl_B.error = -1.0F;
+          if (std::isnan(SwerveControl_B.speed)) {
+            SwerveControl_B.vy = (rtNaNF);
+          } else if (SwerveControl_B.speed < 0.0F) {
+            SwerveControl_B.vy = -1.0F;
           } else {
-            SwerveControl_B.error = (mode > 0.0F);
+            SwerveControl_B.vy = (SwerveControl_B.speed > 0.0F);
           }
 
-          SwerveControl_DW.position[3] += SwerveControl_B.error * 0.002F;
+          SwerveControl_DW.position[3] += SwerveControl_B.vy * mode;
         }
 
         tied = true;
@@ -565,8 +586,8 @@ void SwerveController::step()
         while ((!exitg1) && (qY_0 < 4)) {
           if (static_cast<bool>(static_cast<int32_t>
                                 (SwerveControl_DW.position[qY_0] ==
-                                 SwerveControl_P.SteeringOffset_Value[qY_0]) ^ 1))
-          {
+                                 SwerveControl_P.u_Swerve_Kinematics_SteeringOff[
+                                 qY_0]) ^ 1)) {
             tied = false;
             exitg1 = true;
           } else {
@@ -575,15 +596,15 @@ void SwerveController::step()
         }
 
         if (tied) {
-          SwerveControl_B.TSamp[0] = std::abs(SwerveControl_B.theta_actual[0]);
-          SwerveControl_B.TSamp[1] = std::abs(SwerveControl_B.theta_actual[1]);
-          SwerveControl_B.TSamp[2] = std::abs(SwerveControl_B.theta_actual[2]);
-          SwerveControl_B.TSamp[3] = std::abs(SwerveControl_B.theta_actual[3]);
+          SwerveControl_B.y[0] = std::abs(SwerveControl_B.theta_actual[0]);
+          SwerveControl_B.y[1] = std::abs(SwerveControl_B.theta_actual[1]);
+          SwerveControl_B.y[2] = std::abs(SwerveControl_B.theta_actual[2]);
+          SwerveControl_B.y[3] = std::abs(SwerveControl_B.theta_actual[3]);
           qY_0 = 0;
           exitg1 = false;
           while ((!exitg1) && (qY_0 < 4)) {
-            if (static_cast<bool>(static_cast<int32_t>
-                                  (SwerveControl_B.TSamp[qY_0] <= 0.05F) ^ 1)) {
+            if (static_cast<bool>(static_cast<int32_t>(SwerveControl_B.y[qY_0] <=
+                  SwerveControl_P.u_Swerve_Kinematics_HomeToleran) ^ 1)) {
               tied = false;
               exitg1 = true;
             } else {
@@ -605,16 +626,40 @@ void SwerveController::step()
           SwerveControl_DW.dwell = 0U;
         }
 
-        SwerveControl_DW.homed = (SwerveControl_DW.dwell >= 50U);
+        SwerveControl_B.vy = std::fmax(1.0F, std::ceil
+          (SwerveControl_P.u_Swerve_Kinematics_HomeDwellTi / 0.001F));
+        if (SwerveControl_B.vy < 4.2949673E+9F) {
+          qY = static_cast<uint32_t>(SwerveControl_B.vy);
+        } else {
+          qY = UINT32_MAX;
+        }
+
+        SwerveControl_DW.homed = (SwerveControl_DW.dwell >= qY);
         SwerveControl_DW.drive[0] = 0.0F;
         SwerveControl_DW.drive[1] = 0.0F;
         SwerveControl_DW.drive[2] = 0.0F;
         SwerveControl_DW.drive[3] = 0.0F;
       } else {
+        SwerveControl_B.x[0] = SwerveControl_P.u_Swerve_Kinematics_ChassisLeng /
+          2.0F;
+        SwerveControl_B.x[1] = SwerveControl_P.u_Swerve_Kinematics_ChassisLeng /
+          2.0F;
+        SwerveControl_B.speed = -SwerveControl_P.u_Swerve_Kinematics_ChassisLeng
+          / 2.0F;
+        SwerveControl_B.x[2] = SwerveControl_B.speed;
+        SwerveControl_B.x[3] = SwerveControl_B.speed;
+        SwerveControl_B.y[0] = SwerveControl_P.u_Swerve_Kinematics_ChassisWidt /
+          2.0F;
+        SwerveControl_B.speed = -SwerveControl_P.u_Swerve_Kinematics_ChassisWidt
+          / 2.0F;
+        SwerveControl_B.y[1] = SwerveControl_B.speed;
+        SwerveControl_B.y[2] = SwerveControl_B.speed;
+        SwerveControl_B.y[3] = SwerveControl_P.u_Swerve_Kinematics_ChassisWidt /
+          2.0F;
         for (qY_0 = 0; qY_0 < 4; qY_0++) {
           SwerveControl_B.vx = SwerveControl_U.Chassis_Input_Bus_twist[0] - mode
-            * d_y[qY_0];
-          SwerveControl_B.vy = mode * c_x[qY_0] +
+            * SwerveControl_B.y[qY_0];
+          SwerveControl_B.vy = mode * SwerveControl_B.x[qY_0] +
             SwerveControl_U.Chassis_Input_Bus_twist[1];
           SwerveControl_B.speed = rt_hypotf_snf(SwerveControl_B.vx,
             SwerveControl_B.vy);
@@ -636,23 +681,21 @@ void SwerveController::step()
             for (k = 0; k < 9; k++) {
               SwerveControl_B.candidate = (static_cast<float>(k) - 4.0F) *
                 3.14159274F + SwerveControl_B.error;
-              SwerveControl_B.distance = std::abs(SwerveControl_B.candidate -
-                SwerveControl_B.vx);
-              if ((SwerveControl_B.distance < SwerveControl_B.continuity_cost -
-                   1.0E-6F) || ((std::abs(SwerveControl_B.distance -
-                     SwerveControl_B.continuity_cost) <= 1.0E-6F) && (std::abs
-                    (SwerveControl_B.candidate) < std::abs(SwerveControl_B.vy))))
-              {
+              distance = std::abs(SwerveControl_B.candidate - SwerveControl_B.vx);
+              if ((distance < SwerveControl_B.continuity_cost - 1.0E-6F) ||
+                  ((std::abs(distance - SwerveControl_B.continuity_cost) <=
+                    1.0E-6F) && (std::abs(SwerveControl_B.candidate) < std::abs
+                                 (SwerveControl_B.vy)))) {
                 SwerveControl_B.vy = SwerveControl_B.candidate;
                 SwerveControl_B.continuing_k = k - 4;
-                SwerveControl_B.continuity_cost = SwerveControl_B.distance;
+                SwerveControl_B.continuity_cost = distance;
               }
             }
 
             SwerveControl_B.continuity_cost = 0.0F;
             k = 0;
-            SwerveControl_B.distance = (rtInfF);
-            SwerveControl_B.best_continuity = (rtInfF);
+            distance = (rtInfF);
+            best_continuity = (rtInfF);
             for (b_k = 0; b_k < 9; b_k++) {
               SwerveControl_B.candidate = (static_cast<float>(b_k) - 4.0F) *
                 3.14159274F + SwerveControl_B.error;
@@ -660,31 +703,27 @@ void SwerveController::step()
                     (SwerveControl_B.candidate < -6.28318548F) ^ 1) &
                                     static_cast<bool>(static_cast<int32_t>
                     (SwerveControl_B.candidate > 6.28318548F) ^ 1))) {
-                SwerveControl_B.cost = std::abs(SwerveControl_B.candidate -
-                  SwerveControl_B.theta_actual[qY_0]);
-                SwerveControl_B.continuity = std::abs(SwerveControl_B.candidate
-                  - SwerveControl_B.vx);
-                tied = (std::abs(SwerveControl_B.cost - SwerveControl_B.distance)
-                        <= 1.0E-6F);
-                if ((static_cast<bool>((SwerveControl_B.continuity <
-                                        SwerveControl_B.best_continuity -
-                                        1.0E-6F) & tied) | (SwerveControl_B.cost
-                      < SwerveControl_B.distance - 1.0E-6F)) || (tied && (std::
-                      abs(SwerveControl_B.continuity -
-                          SwerveControl_B.best_continuity) <= 1.0E-6F) && (std::
-                      abs(SwerveControl_B.candidate) < std::abs
-                      (SwerveControl_B.continuity_cost)))) {
+                cost = std::abs(SwerveControl_B.candidate -
+                                SwerveControl_B.theta_actual[qY_0]);
+                continuity = std::abs(SwerveControl_B.candidate -
+                                      SwerveControl_B.vx);
+                tied = (std::abs(cost - distance) <= 1.0E-6F);
+                if ((static_cast<bool>((continuity < best_continuity - 1.0E-6F)
+                                       & tied) | (cost < distance - 1.0E-6F)) ||
+                    (tied && (std::abs(continuity - best_continuity) <= 1.0E-6F)
+                     && (std::abs(SwerveControl_B.candidate) < std::abs
+                         (SwerveControl_B.continuity_cost)))) {
                   SwerveControl_B.continuity_cost = SwerveControl_B.candidate;
                   k = b_k - 4;
-                  SwerveControl_B.distance = SwerveControl_B.cost;
-                  SwerveControl_B.best_continuity = SwerveControl_B.continuity;
+                  distance = cost;
+                  best_continuity = continuity;
                 }
               }
             }
 
             if ((std::abs(SwerveControl_B.vy) <= 6.28318548F) && (std::abs
                  (SwerveControl_B.vy - SwerveControl_B.theta_actual[qY_0]) -
-                 SwerveControl_B.distance < 0.0872664601F)) {
+                 distance < 0.0872664601F)) {
               SwerveControl_B.continuity_cost = SwerveControl_B.vy;
               k = SwerveControl_B.continuing_k;
             }
@@ -708,641 +747,595 @@ void SwerveController::step()
 
             SwerveControl_B.error = std::fmin(std::fmax(SwerveControl_B.speed *
               static_cast<float>(SwerveControl_B.continuing_k) *
-              SwerveControl_B.error * 19.2032089F / 0.05F, -800.0F), 800.0F);
+              SwerveControl_B.error *
+              SwerveControl_P.u_Swerve_Kinematics_GearRatio /
+              SwerveControl_P.u_Swerve_Kinematics_WheelRadius,
+              -SwerveControl_P.u_Swerve_Kinematics_DriveMaxSpe),
+              SwerveControl_P.u_Swerve_Kinematics_DriveMaxSpe);
           }
 
-          SwerveControl_B.speed = std::abs(SwerveControl_DW.drive[qY_0]);
-          SwerveControl_B.vx = std::abs(SwerveControl_B.error);
-          SwerveControl_B.continuity_cost = SwerveControl_DW.drive[qY_0];
-          if (SwerveControl_B.continuity_cost * SwerveControl_B.error < 0.0F) {
-            SwerveControl_B.vy = SwerveControl_B.speed / 1000.0F;
-            if (SwerveControl_B.vy >= 0.001F) {
-              if (std::isnan(SwerveControl_B.continuity_cost)) {
-                SwerveControl_B.error = (rtNaNF);
-              } else if (SwerveControl_B.continuity_cost < 0.0F) {
-                SwerveControl_B.error = -1.0F;
-              } else {
-                SwerveControl_B.error = (SwerveControl_B.continuity_cost > 0.0F);
-              }
-
-              SwerveControl_DW.drive[qY_0] = std::fmax(0.0F,
-                SwerveControl_B.speed - 1.0F) * SwerveControl_B.error;
-            } else {
-              if (SwerveControl_B.error < 0.0F) {
-                SwerveControl_B.continuing_k = -1;
-              } else {
-                SwerveControl_B.continuing_k = (SwerveControl_B.error > 0.0F);
-              }
-
-              SwerveControl_DW.drive[qY_0] = std::fmin(SwerveControl_B.vx,
-                (0.001F - SwerveControl_B.vy) * 500.0F) * static_cast<float>
-                (SwerveControl_B.continuing_k);
-            }
-          } else if (SwerveControl_B.vx > SwerveControl_B.speed) {
-            if (SwerveControl_B.error < 0.0F) {
-              SwerveControl_B.continuing_k = -1;
-            } else {
-              SwerveControl_B.continuing_k = (SwerveControl_B.error > 0.0F);
-            }
-
-            SwerveControl_DW.drive[qY_0] = std::fmin(SwerveControl_B.vx,
-              SwerveControl_B.speed + 0.5F) * static_cast<float>
-              (SwerveControl_B.continuing_k);
-          } else {
-            if (std::isnan(SwerveControl_B.continuity_cost)) {
-              SwerveControl_B.error = (rtNaNF);
-            } else if (SwerveControl_B.continuity_cost < 0.0F) {
-              SwerveControl_B.error = -1.0F;
-            } else {
-              SwerveControl_B.error = (SwerveControl_B.continuity_cost > 0.0F);
-            }
-
-            SwerveControl_DW.drive[qY_0] = std::fmax(SwerveControl_B.vx,
-              SwerveControl_B.speed - 1.0F) * SwerveControl_B.error;
-          }
-
-          SwerveControl_B.speed = SwerveControl_P.SteeringOffset_Value[qY_0] -
+          SwerveControl_B.speed =
+            SwerveControl_P.u_Swerve_Kinematics_DriveAccele * 0.001F;
+          SwerveControl_B.vy = SwerveControl_DW.drive[qY_0];
+          SwerveControl_DW.drive[qY_0] = std::fmin(std::fmax
+            (SwerveControl_B.error - SwerveControl_B.vy, -SwerveControl_B.speed),
+            SwerveControl_B.speed) + SwerveControl_B.vy;
+          SwerveControl_B.speed =
+            SwerveControl_P.u_Swerve_Kinematics_SteeringOff[qY_0] -
             SwerveControl_DW.target[qY_0];
-          SwerveControl_B.vy = SwerveControl_DW.position[qY_0];
-          SwerveControl_B.error = SwerveControl_B.speed - SwerveControl_B.vy;
-          if (std::abs(SwerveControl_B.error) <= 0.0100000007F) {
+          SwerveControl_B.error = SwerveControl_P.u_Swerve_Kinematics_SteerRate *
+            0.001F;
+          SwerveControl_B.continuity_cost = SwerveControl_DW.position[qY_0];
+          SwerveControl_B.vx = SwerveControl_B.speed -
+            SwerveControl_B.continuity_cost;
+          if (std::abs(SwerveControl_B.vx) <= SwerveControl_B.error) {
             SwerveControl_DW.position[qY_0] = SwerveControl_B.speed;
           } else {
-            if (std::isnan(SwerveControl_B.error)) {
-              SwerveControl_B.error = (rtNaNF);
-            } else if (SwerveControl_B.error < 0.0F) {
-              SwerveControl_B.error = -1.0F;
+            if (std::isnan(SwerveControl_B.vx)) {
+              SwerveControl_B.vy = (rtNaNF);
+            } else if (SwerveControl_B.vx < 0.0F) {
+              SwerveControl_B.vy = -1.0F;
             } else {
-              SwerveControl_B.error = (SwerveControl_B.error > 0.0F);
+              SwerveControl_B.vy = (SwerveControl_B.vx > 0.0F);
             }
 
-            SwerveControl_DW.position[qY_0] = SwerveControl_B.error *
-              0.0100000007F + SwerveControl_B.vy;
+            SwerveControl_DW.position[qY_0] = SwerveControl_B.vy *
+              SwerveControl_B.error + SwerveControl_B.continuity_cost;
           }
         }
       }
 
+      SwerveControl_B.raw_command[0] = SwerveControl_DW.position[0];
       SwerveControl_B.steer_ff[0] = (SwerveControl_DW.position[0] -
-        old_position_idx_0) * 0.4F / 0.001F;
+        SwerveControl_B.steer_ff[0]) *
+        SwerveControl_P.u_Swerve_Kinematics_SteerFFGain / 0.001F;
+      SwerveControl_B.theta_actual[0] = SwerveControl_DW.drive[0];
+      SwerveControl_B.raw_command[1] = SwerveControl_DW.position[1];
       SwerveControl_B.steer_ff[1] = (SwerveControl_DW.position[1] -
-        old_position_idx_1) * 0.4F / 0.001F;
+        SwerveControl_B.steer_ff[1]) *
+        SwerveControl_P.u_Swerve_Kinematics_SteerFFGain / 0.001F;
+      SwerveControl_B.theta_actual[1] = SwerveControl_DW.drive[1];
+      SwerveControl_B.raw_command[2] = SwerveControl_DW.position[2];
       SwerveControl_B.steer_ff[2] = (SwerveControl_DW.position[2] -
-        old_position_idx_2) * 0.4F / 0.001F;
+        SwerveControl_B.steer_ff[2]) *
+        SwerveControl_P.u_Swerve_Kinematics_SteerFFGain / 0.001F;
+      SwerveControl_B.theta_actual[2] = SwerveControl_DW.drive[2];
+      SwerveControl_B.raw_command[3] = SwerveControl_DW.position[3];
       SwerveControl_B.steer_ff[3] = (SwerveControl_DW.position[3] -
-        old_position_idx_3) * 0.4F / 0.001F;
+        SwerveControl_B.steer_ff[3]) *
+        SwerveControl_P.u_Swerve_Kinematics_SteerFFGain / 0.001F;
+      SwerveControl_B.theta_actual[3] = SwerveControl_DW.drive[3];
       SwerveControl_B.ready = SwerveControl_DW.homed;
     }
 
-    SwerveControl_B.raw_command[0] = SwerveControl_DW.position[0];
-    SwerveControl_B.raw_command[1] = SwerveControl_DW.position[1];
-    SwerveControl_B.raw_command[2] = SwerveControl_DW.position[2];
-    SwerveControl_B.raw_command[3] = SwerveControl_DW.position[3];
+    // End of MATLAB Function: '<S3>/Swerve Control'
 
-    // MATLAB Function: '<S1>/MATLAB Function' incorporates:
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //   SignalConversion generated from: '<S7>/ SFunction '
+    // MATLAB Function: '<S65>/Sync_Current_Calc' incorporates:
+    //   Constant: '<S65>/Constant1'
+    //   Constant: '<S65>/Constant2'
+    //   Constant: '<S65>/Constant3'
+    //   SignalConversion generated from: '<S111>/ SFunction '
 
-    old_position_idx_0 = SwerveControl_B.xhat[0] - SwerveControl_DW.drive[0];
-    old_position_idx_1 = SwerveControl_B.xhat_h[0] - SwerveControl_DW.drive[1];
-    old_position_idx_2 = SwerveControl_B.xhat_b[0] - SwerveControl_DW.drive[2];
-    old_position_idx_3 = SwerveControl_B.xhat_l[0] - SwerveControl_DW.drive[3];
-    mode = (((old_position_idx_0 + old_position_idx_1) + old_position_idx_2) +
-            old_position_idx_3) / 4.0F;
+    SwerveControl_B.x[0] = SwerveControl_B.xhat[0] -
+      SwerveControl_B.theta_actual[0];
+    SwerveControl_B.x[1] = SwerveControl_B.xhat_h[0] -
+      SwerveControl_B.theta_actual[1];
+    SwerveControl_B.x[2] = SwerveControl_B.xhat_b[0] -
+      SwerveControl_B.theta_actual[2];
+    SwerveControl_B.x[3] = SwerveControl_B.xhat_l[0] -
+      SwerveControl_B.theta_actual[3];
+    mode = (((SwerveControl_B.x[0] + SwerveControl_B.x[1]) + SwerveControl_B.x[2])
+            + SwerveControl_B.x[3]) / 4.0F;
+    SwerveControl_B.x[0] = std::fmin(std::fmax((SwerveControl_B.x[0] - mode) *
+      static_cast<float>(-SwerveControl_P.Constant2_Value) / static_cast<float>
+      (SwerveControl_P.Constant1_Value[0]), static_cast<float>
+      (-SwerveControl_P.Constant3_Value)), static_cast<float>
+      (SwerveControl_P.Constant3_Value));
 
-    // SampleTimeMath: '<S6>/TSamp' incorporates:
-    //   MATLAB Function: '<S1>/Swerve Control'
+    // SampleTimeMath: '<S66>/TSamp'
     //
-    //  About '<S6>/TSamp':
+    //  About '<S66>/TSamp':
     //   y = u * K where K = 1 / ( w * Ts )
     //
-    SwerveControl_B.speed = SwerveControl_DW.drive[0] *
+    SwerveControl_B.speed = SwerveControl_B.theta_actual[0] *
       SwerveControl_P.TSamp_WtEt;
-    SwerveControl_B.TSamp[0] = SwerveControl_B.speed;
+    SwerveControl_B.y[0] = SwerveControl_B.speed;
 
-    // DiscreteFilter: '<S1>/Discrete Filter' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
-    //   Sum: '<S6>/Diff'
-    //   UnitDelay: '<S6>/UD'
+    // Sum: '<S66>/Diff' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
+    //   UnitDelay: '<S66>/UD'
     //
-    //  About '<S6>/TSamp':
+    //  About '<S66>/TSamp':
     //   y = u * K where K = 1 / ( w * Ts )
     //    *
-    //  Block description for '<S6>/Diff':
+    //  Block description for '<S66>/Diff':
     //
     //   Add in CPU
     //
-    //  Block description for '<S6>/UD':
+    //  Block description for '<S66>/UD':
     //
     //   Store in Global RAM
 
-    SwerveControl_B.vy = ((SwerveControl_B.speed - SwerveControl_DW.UD_DSTATE[0])
-                          - SwerveControl_DW.DiscreteFilter_states[0] *
-                          SwerveControl_P.DiscreteFilter_DenCoef[1]) /
+    SwerveControl_B.error = SwerveControl_B.speed - SwerveControl_DW.UD_DSTATE[0];
+
+    // MATLAB Function: '<S65>/Sync_Current_Calc' incorporates:
+    //   Constant: '<S65>/Constant1'
+    //   Constant: '<S65>/Constant2'
+    //   Constant: '<S65>/Constant3'
+
+    SwerveControl_B.x[1] = std::fmin(std::fmax((SwerveControl_B.x[1] - mode) *
+      static_cast<float>(-SwerveControl_P.Constant2_Value) / static_cast<float>
+      (SwerveControl_P.Constant1_Value[1]), static_cast<float>
+      (-SwerveControl_P.Constant3_Value)), static_cast<float>
+      (SwerveControl_P.Constant3_Value));
+
+    // SampleTimeMath: '<S66>/TSamp'
+    //
+    //  About '<S66>/TSamp':
+    //   y = u * K where K = 1 / ( w * Ts )
+    //
+    SwerveControl_B.speed = SwerveControl_B.theta_actual[1] *
+      SwerveControl_P.TSamp_WtEt;
+    SwerveControl_B.y[1] = SwerveControl_B.speed;
+
+    // Sum: '<S66>/Diff' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
+    //   UnitDelay: '<S66>/UD'
+    //
+    //  About '<S66>/TSamp':
+    //   y = u * K where K = 1 / ( w * Ts )
+    //    *
+    //  Block description for '<S66>/Diff':
+    //
+    //   Add in CPU
+    //
+    //  Block description for '<S66>/UD':
+    //
+    //   Store in Global RAM
+
+    SwerveControl_B.continuity_cost = SwerveControl_B.speed -
+      SwerveControl_DW.UD_DSTATE[1];
+
+    // SampleTimeMath: '<S66>/TSamp'
+    //
+    //  About '<S66>/TSamp':
+    //   y = u * K where K = 1 / ( w * Ts )
+    //
+    SwerveControl_B.speed = SwerveControl_B.theta_actual[2] *
+      SwerveControl_P.TSamp_WtEt;
+    SwerveControl_B.y[2] = SwerveControl_B.speed;
+
+    // Sum: '<S66>/Diff' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
+    //   UnitDelay: '<S66>/UD'
+    //
+    //  About '<S66>/TSamp':
+    //   y = u * K where K = 1 / ( w * Ts )
+    //    *
+    //  Block description for '<S66>/Diff':
+    //
+    //   Add in CPU
+    //
+    //  Block description for '<S66>/UD':
+    //
+    //   Store in Global RAM
+
+    SwerveControl_B.vy = SwerveControl_B.speed - SwerveControl_DW.UD_DSTATE[2];
+
+    // SampleTimeMath: '<S66>/TSamp'
+    //
+    //  About '<S66>/TSamp':
+    //   y = u * K where K = 1 / ( w * Ts )
+    //
+    SwerveControl_B.speed = SwerveControl_B.theta_actual[3] *
+      SwerveControl_P.TSamp_WtEt;
+
+    // DiscreteFilter: '<S60>/Discrete Filter' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
+    //   Sum: '<S66>/Diff'
+    //   UnitDelay: '<S66>/UD'
+    //
+    //  About '<S66>/TSamp':
+    //   y = u * K where K = 1 / ( w * Ts )
+    //    *
+    //  Block description for '<S66>/Diff':
+    //
+    //   Add in CPU
+    //
+    //  Block description for '<S66>/UD':
+    //
+    //   Store in Global RAM
+
+    SwerveControl_B.error = (SwerveControl_B.error -
+      SwerveControl_DW.DiscreteFilter_states[0] *
+      SwerveControl_P.DiscreteFilter_DenCoef[1]) /
       SwerveControl_P.DiscreteFilter_DenCoef[0];
-    SwerveControl_B.vx = SwerveControl_B.vy;
+    SwerveControl_B.vx = SwerveControl_B.error;
     SwerveControl_B.DiscreteFilter[0] = SwerveControl_P.DiscreteFilter_NumCoef *
-      SwerveControl_B.vy;
-
-    // SampleTimeMath: '<S6>/TSamp' incorporates:
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //
-    //  About '<S6>/TSamp':
-    //   y = u * K where K = 1 / ( w * Ts )
-    //
-    SwerveControl_B.speed = SwerveControl_DW.drive[1] *
-      SwerveControl_P.TSamp_WtEt;
-    SwerveControl_B.TSamp[1] = SwerveControl_B.speed;
-
-    // DiscreteFilter: '<S1>/Discrete Filter' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
-    //   Sum: '<S6>/Diff'
-    //   UnitDelay: '<S6>/UD'
-    //
-    //  About '<S6>/TSamp':
-    //   y = u * K where K = 1 / ( w * Ts )
-    //    *
-    //  Block description for '<S6>/Diff':
-    //
-    //   Add in CPU
-    //
-    //  Block description for '<S6>/UD':
-    //
-    //   Store in Global RAM
-
-    SwerveControl_B.vy = ((SwerveControl_B.speed - SwerveControl_DW.UD_DSTATE[1])
-                          - SwerveControl_P.DiscreteFilter_DenCoef[1] *
-                          SwerveControl_DW.DiscreteFilter_states[1]) /
+      SwerveControl_B.error;
+    SwerveControl_B.error = (SwerveControl_B.continuity_cost -
+      SwerveControl_P.DiscreteFilter_DenCoef[1] *
+      SwerveControl_DW.DiscreteFilter_states[1]) /
       SwerveControl_P.DiscreteFilter_DenCoef[0];
-    SwerveControl_B.continuity_cost = SwerveControl_B.vy;
+    SwerveControl_B.continuity_cost = SwerveControl_B.error;
     SwerveControl_B.DiscreteFilter[1] = SwerveControl_P.DiscreteFilter_NumCoef *
-      SwerveControl_B.vy;
-
-    // SampleTimeMath: '<S6>/TSamp' incorporates:
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //
-    //  About '<S6>/TSamp':
-    //   y = u * K where K = 1 / ( w * Ts )
-    //
-    SwerveControl_B.speed = SwerveControl_DW.drive[2] *
-      SwerveControl_P.TSamp_WtEt;
-    SwerveControl_B.TSamp[2] = SwerveControl_B.speed;
-
-    // DiscreteFilter: '<S1>/Discrete Filter' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
-    //   Sum: '<S6>/Diff'
-    //   UnitDelay: '<S6>/UD'
-    //
-    //  About '<S6>/TSamp':
-    //   y = u * K where K = 1 / ( w * Ts )
-    //    *
-    //  Block description for '<S6>/Diff':
-    //
-    //   Add in CPU
-    //
-    //  Block description for '<S6>/UD':
-    //
-    //   Store in Global RAM
-
-    SwerveControl_B.vy = ((SwerveControl_B.speed - SwerveControl_DW.UD_DSTATE[2])
-                          - SwerveControl_P.DiscreteFilter_DenCoef[1] *
-                          SwerveControl_DW.DiscreteFilter_states[2]) /
+      SwerveControl_B.error;
+    SwerveControl_B.error = (SwerveControl_B.vy -
+      SwerveControl_P.DiscreteFilter_DenCoef[1] *
+      SwerveControl_DW.DiscreteFilter_states[2]) /
       SwerveControl_P.DiscreteFilter_DenCoef[0];
-    SwerveControl_B.candidate = SwerveControl_B.vy;
+    SwerveControl_B.candidate = SwerveControl_B.error;
     SwerveControl_B.DiscreteFilter[2] = SwerveControl_P.DiscreteFilter_NumCoef *
-      SwerveControl_B.vy;
-
-    // SampleTimeMath: '<S6>/TSamp' incorporates:
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //
-    //  About '<S6>/TSamp':
-    //   y = u * K where K = 1 / ( w * Ts )
-    //
-    SwerveControl_B.speed = SwerveControl_DW.drive[3] *
-      SwerveControl_P.TSamp_WtEt;
-
-    // DiscreteFilter: '<S1>/Discrete Filter' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
-    //   Sum: '<S6>/Diff'
-    //   UnitDelay: '<S6>/UD'
-    //
-    //  About '<S6>/TSamp':
-    //   y = u * K where K = 1 / ( w * Ts )
-    //    *
-    //  Block description for '<S6>/Diff':
-    //
-    //   Add in CPU
-    //
-    //  Block description for '<S6>/UD':
-    //
-    //   Store in Global RAM
-
-    SwerveControl_B.vy = ((SwerveControl_B.speed - SwerveControl_DW.UD_DSTATE[3])
-                          - SwerveControl_P.DiscreteFilter_DenCoef[1] *
-                          SwerveControl_DW.DiscreteFilter_states[3]) /
+      SwerveControl_B.error;
+    SwerveControl_B.error = ((SwerveControl_B.speed -
+      SwerveControl_DW.UD_DSTATE[3]) - SwerveControl_P.DiscreteFilter_DenCoef[1]
+      * SwerveControl_DW.DiscreteFilter_states[3]) /
       SwerveControl_P.DiscreteFilter_DenCoef[0];
     SwerveControl_B.DiscreteFilter[3] = SwerveControl_P.DiscreteFilter_NumCoef *
-      SwerveControl_B.vy;
+      SwerveControl_B.error;
 
-    // Sum: '<S11>/Sum' incorporates:
-    //   Constant: '<S1>/Constant1'
-    //   Constant: '<S1>/Constant2'
-    //   Constant: '<S1>/Constant3'
-    //   DiscreteFilter: '<S1>/Discrete Filter'
-    //   Gain: '<S17>/Gain'
-    //   Gain: '<S17>/Gain1'
-    //   Gain: '<S1>/Gain'
-    //   MATLAB Function: '<S1>/MATLAB Function'
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //   Sum: '<S17>/Sum'
-    //   Sum: '<S17>/Sum1'
+    // Sum: '<S67>/Sum' incorporates:
+    //   DiscreteFilter: '<S60>/Discrete Filter'
+    //   Gain: '<S60>/Gain'
+    //   Gain: '<S73>/Gain'
+    //   Gain: '<S73>/Gain1'
+    //   Sum: '<S73>/Sum'
+    //   Sum: '<S73>/Sum1'
 
-    old_position_idx_0 = (((SwerveControl_DW.drive[0] - SwerveControl_B.xhat[0])
-      * SwerveControl_P.Gain_Gain_h - SwerveControl_B.xhat[1]) *
-                          SwerveControl_P.Gain1_Gain_b +
+    SwerveControl_B.vy = (((SwerveControl_B.theta_actual[0] -
+      SwerveControl_B.xhat[0]) * SwerveControl_P.Gain_Gain_h -
+      SwerveControl_B.xhat[1]) * SwerveControl_P.Gain1_Gain_b +
                           SwerveControl_P.Gain_Gain_c5 *
-                          SwerveControl_B.DiscreteFilter[0]) + std::fmin(std::
-      fmax((old_position_idx_0 - mode) * static_cast<float>
-           (-SwerveControl_P.Constant2_Value) / static_cast<float>
-           (SwerveControl_P.Constant1_Value[0]), static_cast<float>
-           (-SwerveControl_P.Constant3_Value)), static_cast<float>
-      (SwerveControl_P.Constant3_Value));
+                          SwerveControl_B.DiscreteFilter[0]) +
+      SwerveControl_B.x[0];
 
-    // Saturate: '<S19>/Saturation'
-    if (old_position_idx_0 > SwerveControl_P.Saturation_UpperSat) {
-      // Saturate: '<S19>/Saturation'
+    // Saturate: '<S75>/Saturation'
+    if (SwerveControl_B.vy > SwerveControl_P.Saturation_UpperSat) {
+      // Saturate: '<S75>/Saturation'
       SwerveControl_B.Saturation = SwerveControl_P.Saturation_UpperSat;
-    } else if (old_position_idx_0 < SwerveControl_P.Saturation_LowerSat) {
-      // Saturate: '<S19>/Saturation'
+    } else if (SwerveControl_B.vy < SwerveControl_P.Saturation_LowerSat) {
+      // Saturate: '<S75>/Saturation'
       SwerveControl_B.Saturation = SwerveControl_P.Saturation_LowerSat;
     } else {
-      // Saturate: '<S19>/Saturation'
-      SwerveControl_B.Saturation = old_position_idx_0;
+      // Saturate: '<S75>/Saturation'
+      SwerveControl_B.Saturation = SwerveControl_B.vy;
     }
 
-    // End of Saturate: '<S19>/Saturation'
+    // End of Saturate: '<S75>/Saturation'
 
-    // Sum: '<S22>/Sum' incorporates:
-    //   Constant: '<S1>/Constant1'
-    //   Constant: '<S1>/Constant2'
-    //   Constant: '<S1>/Constant3'
-    //   DiscreteFilter: '<S1>/Discrete Filter'
-    //   Gain: '<S1>/Gain'
-    //   Gain: '<S28>/Gain'
-    //   Gain: '<S28>/Gain1'
-    //   MATLAB Function: '<S1>/MATLAB Function'
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //   Sum: '<S28>/Sum'
-    //   Sum: '<S28>/Sum1'
+    // Sum: '<S78>/Sum' incorporates:
+    //   DiscreteFilter: '<S60>/Discrete Filter'
+    //   Gain: '<S60>/Gain'
+    //   Gain: '<S84>/Gain'
+    //   Gain: '<S84>/Gain1'
+    //   Sum: '<S84>/Sum'
+    //   Sum: '<S84>/Sum1'
 
-    old_position_idx_0 = (((SwerveControl_DW.drive[1] - SwerveControl_B.xhat_h[0])
-      * SwerveControl_P.Gain_Gain_e0 - SwerveControl_B.xhat_h[1]) *
-                          SwerveControl_P.Gain1_Gain_kq +
+    SwerveControl_B.vy = (((SwerveControl_B.theta_actual[1] -
+      SwerveControl_B.xhat_h[0]) * SwerveControl_P.Gain_Gain_e0 -
+      SwerveControl_B.xhat_h[1]) * SwerveControl_P.Gain1_Gain_kq +
                           SwerveControl_P.Gain_Gain_c5 *
-                          SwerveControl_B.DiscreteFilter[1]) + std::fmin(std::
-      fmax((old_position_idx_1 - mode) * static_cast<float>
-           (-SwerveControl_P.Constant2_Value) / static_cast<float>
-           (SwerveControl_P.Constant1_Value[1]), static_cast<float>
-           (-SwerveControl_P.Constant3_Value)), static_cast<float>
-      (SwerveControl_P.Constant3_Value));
+                          SwerveControl_B.DiscreteFilter[1]) +
+      SwerveControl_B.x[1];
 
-    // Saturate: '<S30>/Saturation'
-    if (old_position_idx_0 > SwerveControl_P.Saturation_UpperSat_h) {
-      // Saturate: '<S30>/Saturation'
+    // Saturate: '<S86>/Saturation'
+    if (SwerveControl_B.vy > SwerveControl_P.Saturation_UpperSat_h) {
+      // Saturate: '<S86>/Saturation'
       SwerveControl_B.Saturation_p = SwerveControl_P.Saturation_UpperSat_h;
-    } else if (old_position_idx_0 < SwerveControl_P.Saturation_LowerSat_n) {
-      // Saturate: '<S30>/Saturation'
+    } else if (SwerveControl_B.vy < SwerveControl_P.Saturation_LowerSat_n) {
+      // Saturate: '<S86>/Saturation'
       SwerveControl_B.Saturation_p = SwerveControl_P.Saturation_LowerSat_n;
     } else {
-      // Saturate: '<S30>/Saturation'
-      SwerveControl_B.Saturation_p = old_position_idx_0;
+      // Saturate: '<S86>/Saturation'
+      SwerveControl_B.Saturation_p = SwerveControl_B.vy;
     }
 
-    // End of Saturate: '<S30>/Saturation'
+    // End of Saturate: '<S86>/Saturation'
 
-    // Sum: '<S33>/Sum' incorporates:
-    //   Constant: '<S1>/Constant1'
-    //   Constant: '<S1>/Constant2'
-    //   Constant: '<S1>/Constant3'
-    //   DiscreteFilter: '<S1>/Discrete Filter'
-    //   Gain: '<S1>/Gain'
-    //   Gain: '<S39>/Gain'
-    //   Gain: '<S39>/Gain1'
-    //   MATLAB Function: '<S1>/MATLAB Function'
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //   Sum: '<S39>/Sum'
-    //   Sum: '<S39>/Sum1'
+    // Sum: '<S89>/Sum' incorporates:
+    //   Constant: '<S65>/Constant1'
+    //   Constant: '<S65>/Constant2'
+    //   Constant: '<S65>/Constant3'
+    //   DiscreteFilter: '<S60>/Discrete Filter'
+    //   Gain: '<S60>/Gain'
+    //   Gain: '<S95>/Gain'
+    //   Gain: '<S95>/Gain1'
+    //   MATLAB Function: '<S65>/Sync_Current_Calc'
+    //   Sum: '<S95>/Sum'
+    //   Sum: '<S95>/Sum1'
 
-    old_position_idx_0 = (((SwerveControl_DW.drive[2] - SwerveControl_B.xhat_b[0])
-      * SwerveControl_P.Gain_Gain_i - SwerveControl_B.xhat_b[1]) *
-                          SwerveControl_P.Gain1_Gain_g +
+    SwerveControl_B.vy = (((SwerveControl_B.theta_actual[2] -
+      SwerveControl_B.xhat_b[0]) * SwerveControl_P.Gain_Gain_i -
+      SwerveControl_B.xhat_b[1]) * SwerveControl_P.Gain1_Gain_g +
                           SwerveControl_P.Gain_Gain_c5 *
                           SwerveControl_B.DiscreteFilter[2]) + std::fmin(std::
-      fmax((old_position_idx_2 - mode) * static_cast<float>
+      fmax((SwerveControl_B.x[2] - mode) * static_cast<float>
            (-SwerveControl_P.Constant2_Value) / static_cast<float>
            (SwerveControl_P.Constant1_Value[2]), static_cast<float>
            (-SwerveControl_P.Constant3_Value)), static_cast<float>
       (SwerveControl_P.Constant3_Value));
 
-    // Saturate: '<S41>/Saturation'
-    if (old_position_idx_0 > SwerveControl_P.Saturation_UpperSat_n) {
-      // Saturate: '<S41>/Saturation'
+    // Saturate: '<S97>/Saturation'
+    if (SwerveControl_B.vy > SwerveControl_P.Saturation_UpperSat_n) {
+      // Saturate: '<S97>/Saturation'
       SwerveControl_B.Saturation_e = SwerveControl_P.Saturation_UpperSat_n;
-    } else if (old_position_idx_0 < SwerveControl_P.Saturation_LowerSat_m) {
-      // Saturate: '<S41>/Saturation'
+    } else if (SwerveControl_B.vy < SwerveControl_P.Saturation_LowerSat_m) {
+      // Saturate: '<S97>/Saturation'
       SwerveControl_B.Saturation_e = SwerveControl_P.Saturation_LowerSat_m;
     } else {
-      // Saturate: '<S41>/Saturation'
-      SwerveControl_B.Saturation_e = old_position_idx_0;
+      // Saturate: '<S97>/Saturation'
+      SwerveControl_B.Saturation_e = SwerveControl_B.vy;
     }
 
-    // End of Saturate: '<S41>/Saturation'
+    // End of Saturate: '<S97>/Saturation'
 
-    // Sum: '<S44>/Sum' incorporates:
-    //   Constant: '<S1>/Constant1'
-    //   Constant: '<S1>/Constant2'
-    //   Constant: '<S1>/Constant3'
-    //   DiscreteFilter: '<S1>/Discrete Filter'
-    //   Gain: '<S1>/Gain'
-    //   Gain: '<S50>/Gain'
-    //   Gain: '<S50>/Gain1'
-    //   MATLAB Function: '<S1>/MATLAB Function'
-    //   MATLAB Function: '<S1>/Swerve Control'
-    //   Sum: '<S50>/Sum'
-    //   Sum: '<S50>/Sum1'
+    // Sum: '<S100>/Sum' incorporates:
+    //   Constant: '<S65>/Constant1'
+    //   Constant: '<S65>/Constant2'
+    //   Constant: '<S65>/Constant3'
+    //   DiscreteFilter: '<S60>/Discrete Filter'
+    //   Gain: '<S106>/Gain'
+    //   Gain: '<S106>/Gain1'
+    //   Gain: '<S60>/Gain'
+    //   MATLAB Function: '<S65>/Sync_Current_Calc'
+    //   Sum: '<S106>/Sum'
+    //   Sum: '<S106>/Sum1'
 
-    old_position_idx_0 = (((SwerveControl_DW.drive[3] - SwerveControl_B.xhat_l[0])
-      * SwerveControl_P.Gain_Gain_n - SwerveControl_B.xhat_l[1]) *
-                          SwerveControl_P.Gain1_Gain_e +
+    SwerveControl_B.vy = (((SwerveControl_B.theta_actual[3] -
+      SwerveControl_B.xhat_l[0]) * SwerveControl_P.Gain_Gain_n -
+      SwerveControl_B.xhat_l[1]) * SwerveControl_P.Gain1_Gain_e +
                           SwerveControl_P.Gain_Gain_c5 *
                           SwerveControl_B.DiscreteFilter[3]) + std::fmin(std::
-      fmax((old_position_idx_3 - mode) * static_cast<float>
+      fmax((SwerveControl_B.x[3] - mode) * static_cast<float>
            (-SwerveControl_P.Constant2_Value) / static_cast<float>
            (SwerveControl_P.Constant1_Value[3]), static_cast<float>
            (-SwerveControl_P.Constant3_Value)), static_cast<float>
       (SwerveControl_P.Constant3_Value));
 
-    // Saturate: '<S52>/Saturation'
-    if (old_position_idx_0 > SwerveControl_P.Saturation_UpperSat_o) {
-      // Saturate: '<S52>/Saturation'
+    // Saturate: '<S108>/Saturation'
+    if (SwerveControl_B.vy > SwerveControl_P.Saturation_UpperSat_o) {
+      // Saturate: '<S108>/Saturation'
       SwerveControl_B.Saturation_f = SwerveControl_P.Saturation_UpperSat_o;
-    } else if (old_position_idx_0 < SwerveControl_P.Saturation_LowerSat_ny) {
-      // Saturate: '<S52>/Saturation'
+    } else if (SwerveControl_B.vy < SwerveControl_P.Saturation_LowerSat_ny) {
+      // Saturate: '<S108>/Saturation'
       SwerveControl_B.Saturation_f = SwerveControl_P.Saturation_LowerSat_ny;
     } else {
-      // Saturate: '<S52>/Saturation'
-      SwerveControl_B.Saturation_f = old_position_idx_0;
+      // Saturate: '<S108>/Saturation'
+      SwerveControl_B.Saturation_f = SwerveControl_B.vy;
     }
 
-    // End of Saturate: '<S52>/Saturation'
-    // Constant: '<S1>/Constant4'
-    SwerveControl_B.Constant4 = SwerveControl_P.Constant4_Value;
+    // End of Saturate: '<S108>/Saturation'
+    // Sum: '<S74>/Add1' incorporates:
+    //   Gain: '<S74>/Gain2'
+    //   UnitDelay: '<S74>/Unit Delay'
 
-    // SignalConversion generated from: '<S1>/dm_kp'
-    SwerveControl_B.OutportBufferFordm_kp[0] = SwerveControl_B.Constant4;
-    SwerveControl_B.OutportBufferFordm_kp[1] = SwerveControl_B.Constant4;
-    SwerveControl_B.OutportBufferFordm_kp[2] = SwerveControl_B.Constant4;
-    SwerveControl_B.OutportBufferFordm_kp[3] = SwerveControl_B.Constant4;
-
-    // Constant: '<S1>/Constant5'
-    SwerveControl_B.Constant5 = SwerveControl_P.Constant5_Value;
-
-    // SignalConversion generated from: '<S1>/dm_kd'
-    SwerveControl_B.OutportBufferFordm_kd[0] = SwerveControl_B.Constant5;
-    SwerveControl_B.OutportBufferFordm_kd[1] = SwerveControl_B.Constant5;
-    SwerveControl_B.OutportBufferFordm_kd[2] = SwerveControl_B.Constant5;
-    SwerveControl_B.OutportBufferFordm_kd[3] = SwerveControl_B.Constant5;
-
-    // Sum: '<S18>/Add1' incorporates:
-    //   Gain: '<S18>/Gain2'
-    //   UnitDelay: '<S18>/Unit Delay'
-
-    SwerveControl_B.error = SwerveControl_P.Gain2_Gain_h[0] *
+    SwerveControl_B.vy = SwerveControl_P.Gain2_Gain_h[0] *
       SwerveControl_DW.UnitDelay_DSTATE[0] + SwerveControl_DW.UnitDelay_DSTATE[1]
       * SwerveControl_P.Gain2_Gain_h[2];
     mode = SwerveControl_DW.UnitDelay_DSTATE[0] * SwerveControl_P.Gain2_Gain_h[1]
       + SwerveControl_DW.UnitDelay_DSTATE[1] * SwerveControl_P.Gain2_Gain_h[3];
 
-    // Update for UnitDelay: '<S18>/Unit Delay' incorporates:
-    //   Delay: '<S11>/Delay'
-    //   Gain: '<S18>/Gain2'
-    //   Gain: '<S18>/Gain3'
-    //   Gain: '<S18>/Gain4'
-    //   Sum: '<S18>/Add1'
+    // Update for UnitDelay: '<S74>/Unit Delay' incorporates:
+    //   Delay: '<S67>/Delay'
+    //   Gain: '<S74>/Gain2'
+    //   Gain: '<S74>/Gain3'
+    //   Gain: '<S74>/Gain4'
+    //   Sum: '<S74>/Add1'
 
     SwerveControl_DW.UnitDelay_DSTATE[0] = (SwerveControl_P.Gain3_Gain_i[0] *
       SwerveControl_DW.Delay_DSTATE_b[0U] + SwerveControl_P.Gain4_Gain_d[0] *
-      rtb_Subtract) + SwerveControl_B.error;
+      rtb_Subtract) + SwerveControl_B.vy;
 
-    // Sum: '<S29>/Add1' incorporates:
-    //   Gain: '<S29>/Gain2'
-    //   UnitDelay: '<S29>/Unit Delay'
+    // Sum: '<S85>/Add1' incorporates:
+    //   Gain: '<S85>/Gain2'
+    //   UnitDelay: '<S85>/Unit Delay'
 
-    SwerveControl_B.error = SwerveControl_P.Gain2_Gain_g[0] *
+    SwerveControl_B.vy = SwerveControl_P.Gain2_Gain_g[0] *
       SwerveControl_DW.UnitDelay_DSTATE_p[0] +
       SwerveControl_DW.UnitDelay_DSTATE_p[1] * SwerveControl_P.Gain2_Gain_g[2];
 
-    // Update for UnitDelay: '<S18>/Unit Delay' incorporates:
-    //   Delay: '<S11>/Delay'
-    //   Gain: '<S18>/Gain2'
-    //   Gain: '<S18>/Gain3'
-    //   Gain: '<S18>/Gain4'
-    //   Sum: '<S18>/Add1'
+    // Update for UnitDelay: '<S74>/Unit Delay' incorporates:
+    //   Delay: '<S67>/Delay'
+    //   Gain: '<S74>/Gain2'
+    //   Gain: '<S74>/Gain3'
+    //   Gain: '<S74>/Gain4'
+    //   Sum: '<S74>/Add1'
 
     SwerveControl_DW.UnitDelay_DSTATE[1] = (SwerveControl_DW.Delay_DSTATE_b[0U] *
       SwerveControl_P.Gain3_Gain_i[1] + SwerveControl_P.Gain4_Gain_d[1] *
       rtb_Subtract) + mode;
 
-    // Sum: '<S29>/Add1' incorporates:
-    //   Gain: '<S29>/Gain2'
-    //   UnitDelay: '<S29>/Unit Delay'
+    // Sum: '<S85>/Add1' incorporates:
+    //   Gain: '<S85>/Gain2'
+    //   UnitDelay: '<S85>/Unit Delay'
 
     mode = SwerveControl_DW.UnitDelay_DSTATE_p[0] *
       SwerveControl_P.Gain2_Gain_g[1] + SwerveControl_DW.UnitDelay_DSTATE_p[1] *
       SwerveControl_P.Gain2_Gain_g[3];
 
-    // Update for UnitDelay: '<S29>/Unit Delay' incorporates:
-    //   Delay: '<S22>/Delay'
-    //   Gain: '<S29>/Gain2'
-    //   Gain: '<S29>/Gain3'
-    //   Gain: '<S29>/Gain4'
-    //   Sum: '<S29>/Add1'
+    // Update for UnitDelay: '<S85>/Unit Delay' incorporates:
+    //   Delay: '<S78>/Delay'
+    //   Gain: '<S85>/Gain2'
+    //   Gain: '<S85>/Gain3'
+    //   Gain: '<S85>/Gain4'
+    //   Sum: '<S85>/Add1'
 
     SwerveControl_DW.UnitDelay_DSTATE_p[0] = (SwerveControl_P.Gain3_Gain_p[0] *
       SwerveControl_DW.Delay_DSTATE_g[0U] + SwerveControl_P.Gain4_Gain_c[0] *
-      rtb_Subtract_jp) + SwerveControl_B.error;
+      rtb_Subtract_jp) + SwerveControl_B.vy;
 
-    // Sum: '<S40>/Add1' incorporates:
-    //   Gain: '<S40>/Gain2'
-    //   UnitDelay: '<S40>/Unit Delay'
+    // Sum: '<S96>/Add1' incorporates:
+    //   Gain: '<S96>/Gain2'
+    //   UnitDelay: '<S96>/Unit Delay'
 
-    SwerveControl_B.error = SwerveControl_P.Gain2_Gain_b[0] *
+    SwerveControl_B.vy = SwerveControl_P.Gain2_Gain_b[0] *
       SwerveControl_DW.UnitDelay_DSTATE_m[0] +
       SwerveControl_DW.UnitDelay_DSTATE_m[1] * SwerveControl_P.Gain2_Gain_b[2];
 
-    // Update for UnitDelay: '<S29>/Unit Delay' incorporates:
-    //   Delay: '<S22>/Delay'
-    //   Gain: '<S29>/Gain2'
-    //   Gain: '<S29>/Gain3'
-    //   Gain: '<S29>/Gain4'
-    //   Sum: '<S29>/Add1'
+    // Update for UnitDelay: '<S85>/Unit Delay' incorporates:
+    //   Delay: '<S78>/Delay'
+    //   Gain: '<S85>/Gain2'
+    //   Gain: '<S85>/Gain3'
+    //   Gain: '<S85>/Gain4'
+    //   Sum: '<S85>/Add1'
 
     SwerveControl_DW.UnitDelay_DSTATE_p[1] = (SwerveControl_DW.Delay_DSTATE_g[0U]
       * SwerveControl_P.Gain3_Gain_p[1] + SwerveControl_P.Gain4_Gain_c[1] *
       rtb_Subtract_jp) + mode;
 
-    // Sum: '<S40>/Add1' incorporates:
-    //   Gain: '<S40>/Gain2'
-    //   UnitDelay: '<S40>/Unit Delay'
+    // Sum: '<S96>/Add1' incorporates:
+    //   Gain: '<S96>/Gain2'
+    //   UnitDelay: '<S96>/Unit Delay'
 
     mode = SwerveControl_DW.UnitDelay_DSTATE_m[0] *
       SwerveControl_P.Gain2_Gain_b[1] + SwerveControl_DW.UnitDelay_DSTATE_m[1] *
       SwerveControl_P.Gain2_Gain_b[3];
 
-    // Update for UnitDelay: '<S40>/Unit Delay' incorporates:
-    //   Delay: '<S33>/Delay'
-    //   Gain: '<S40>/Gain2'
-    //   Gain: '<S40>/Gain3'
-    //   Gain: '<S40>/Gain4'
-    //   Sum: '<S40>/Add1'
+    // Update for UnitDelay: '<S96>/Unit Delay' incorporates:
+    //   Delay: '<S89>/Delay'
+    //   Gain: '<S96>/Gain2'
+    //   Gain: '<S96>/Gain3'
+    //   Gain: '<S96>/Gain4'
+    //   Sum: '<S96>/Add1'
 
     SwerveControl_DW.UnitDelay_DSTATE_m[0] = (SwerveControl_P.Gain3_Gain_o[0] *
       SwerveControl_DW.Delay_DSTATE_l[0U] + SwerveControl_P.Gain4_Gain_g[0] *
-      rtb_Subtract_g) + SwerveControl_B.error;
+      rtb_Subtract_g) + SwerveControl_B.vy;
 
-    // Sum: '<S51>/Add1' incorporates:
-    //   Gain: '<S51>/Gain2'
-    //   UnitDelay: '<S51>/Unit Delay'
+    // Sum: '<S107>/Add1' incorporates:
+    //   Gain: '<S107>/Gain2'
+    //   UnitDelay: '<S107>/Unit Delay'
 
-    SwerveControl_B.error = SwerveControl_P.Gain2_Gain[0] *
+    SwerveControl_B.vy = SwerveControl_P.Gain2_Gain[0] *
       SwerveControl_DW.UnitDelay_DSTATE_mk[0] +
       SwerveControl_DW.UnitDelay_DSTATE_mk[1] * SwerveControl_P.Gain2_Gain[2];
 
-    // Update for UnitDelay: '<S40>/Unit Delay' incorporates:
-    //   Delay: '<S33>/Delay'
-    //   Gain: '<S40>/Gain2'
-    //   Gain: '<S40>/Gain3'
-    //   Gain: '<S40>/Gain4'
-    //   Sum: '<S40>/Add1'
+    // Update for UnitDelay: '<S96>/Unit Delay' incorporates:
+    //   Delay: '<S89>/Delay'
+    //   Gain: '<S96>/Gain2'
+    //   Gain: '<S96>/Gain3'
+    //   Gain: '<S96>/Gain4'
+    //   Sum: '<S96>/Add1'
 
     SwerveControl_DW.UnitDelay_DSTATE_m[1] = (SwerveControl_DW.Delay_DSTATE_l[0U]
       * SwerveControl_P.Gain3_Gain_o[1] + SwerveControl_P.Gain4_Gain_g[1] *
       rtb_Subtract_g) + mode;
 
-    // Sum: '<S51>/Add1' incorporates:
-    //   Gain: '<S51>/Gain2'
-    //   UnitDelay: '<S51>/Unit Delay'
+    // Sum: '<S107>/Add1' incorporates:
+    //   Gain: '<S107>/Gain2'
+    //   UnitDelay: '<S107>/Unit Delay'
 
     mode = SwerveControl_DW.UnitDelay_DSTATE_mk[0] * SwerveControl_P.Gain2_Gain
       [1] + SwerveControl_DW.UnitDelay_DSTATE_mk[1] *
       SwerveControl_P.Gain2_Gain[3];
 
-    // Update for UnitDelay: '<S51>/Unit Delay' incorporates:
-    //   Delay: '<S44>/Delay'
-    //   Gain: '<S51>/Gain2'
-    //   Gain: '<S51>/Gain3'
-    //   Gain: '<S51>/Gain4'
-    //   Sum: '<S51>/Add1'
+    // Update for UnitDelay: '<S107>/Unit Delay' incorporates:
+    //   Delay: '<S100>/Delay'
+    //   Gain: '<S107>/Gain2'
+    //   Gain: '<S107>/Gain3'
+    //   Gain: '<S107>/Gain4'
+    //   Sum: '<S107>/Add1'
 
     SwerveControl_DW.UnitDelay_DSTATE_mk[0] = (SwerveControl_P.Gain3_Gain[0] *
       SwerveControl_DW.Delay_DSTATE[0U] + SwerveControl_P.Gain4_Gain[0] *
-      rtb_Subtract_a) + SwerveControl_B.error;
+      rtb_Subtract_a) + SwerveControl_B.vy;
     SwerveControl_DW.UnitDelay_DSTATE_mk[1] = (SwerveControl_DW.Delay_DSTATE[0U]
       * SwerveControl_P.Gain3_Gain[1] + SwerveControl_P.Gain4_Gain[1] *
       rtb_Subtract_a) + mode;
 
-    // Update for UnitDelay: '<S6>/UD' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
+    // Update for UnitDelay: '<S66>/UD' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
     //
-    //  About '<S6>/TSamp':
+    //  About '<S66>/TSamp':
     //   y = u * K where K = 1 / ( w * Ts )
     //    *
-    //  Block description for '<S6>/UD':
+    //  Block description for '<S66>/UD':
     //
     //   Store in Global RAM
 
-    SwerveControl_DW.UD_DSTATE[0] = SwerveControl_B.TSamp[0];
+    SwerveControl_DW.UD_DSTATE[0] = SwerveControl_B.y[0];
 
-    // Update for DiscreteFilter: '<S1>/Discrete Filter'
+    // Update for DiscreteFilter: '<S60>/Discrete Filter'
     SwerveControl_DW.DiscreteFilter_states[0] = SwerveControl_B.vx;
 
-    // Update for UnitDelay: '<S6>/UD' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
+    // Update for UnitDelay: '<S66>/UD' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
     //
-    //  About '<S6>/TSamp':
+    //  About '<S66>/TSamp':
     //   y = u * K where K = 1 / ( w * Ts )
     //    *
-    //  Block description for '<S6>/UD':
+    //  Block description for '<S66>/UD':
     //
     //   Store in Global RAM
 
-    SwerveControl_DW.UD_DSTATE[1] = SwerveControl_B.TSamp[1];
+    SwerveControl_DW.UD_DSTATE[1] = SwerveControl_B.y[1];
 
-    // Update for DiscreteFilter: '<S1>/Discrete Filter'
+    // Update for DiscreteFilter: '<S60>/Discrete Filter'
     SwerveControl_DW.DiscreteFilter_states[1] = SwerveControl_B.continuity_cost;
 
-    // Update for UnitDelay: '<S6>/UD' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
+    // Update for UnitDelay: '<S66>/UD' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
     //
-    //  About '<S6>/TSamp':
+    //  About '<S66>/TSamp':
     //   y = u * K where K = 1 / ( w * Ts )
     //    *
-    //  Block description for '<S6>/UD':
+    //  Block description for '<S66>/UD':
     //
     //   Store in Global RAM
 
-    SwerveControl_DW.UD_DSTATE[2] = SwerveControl_B.TSamp[2];
+    SwerveControl_DW.UD_DSTATE[2] = SwerveControl_B.y[2];
 
-    // Update for DiscreteFilter: '<S1>/Discrete Filter'
+    // Update for DiscreteFilter: '<S60>/Discrete Filter'
     SwerveControl_DW.DiscreteFilter_states[2] = SwerveControl_B.candidate;
 
-    // Update for UnitDelay: '<S6>/UD' incorporates:
-    //   SampleTimeMath: '<S6>/TSamp'
+    // Update for UnitDelay: '<S66>/UD' incorporates:
+    //   SampleTimeMath: '<S66>/TSamp'
     //
-    //  About '<S6>/TSamp':
+    //  About '<S66>/TSamp':
     //   y = u * K where K = 1 / ( w * Ts )
     //    *
-    //  Block description for '<S6>/UD':
+    //  Block description for '<S66>/UD':
     //
     //   Store in Global RAM
 
     SwerveControl_DW.UD_DSTATE[3] = SwerveControl_B.speed;
 
-    // Update for DiscreteFilter: '<S1>/Discrete Filter'
-    SwerveControl_DW.DiscreteFilter_states[3] = SwerveControl_B.vy;
+    // Update for DiscreteFilter: '<S60>/Discrete Filter'
+    SwerveControl_DW.DiscreteFilter_states[3] = SwerveControl_B.error;
 
-    // Update for Delay: '<S44>/Delay'
+    // Update for Delay: '<S100>/Delay'
     SwerveControl_DW.Delay_DSTATE[0] = SwerveControl_DW.Delay_DSTATE[1];
     SwerveControl_DW.Delay_DSTATE[1] = SwerveControl_B.Saturation_f;
 
-    // Update for Delay: '<S33>/Delay'
+    // Update for Delay: '<S89>/Delay'
     SwerveControl_DW.Delay_DSTATE_l[0] = SwerveControl_DW.Delay_DSTATE_l[1];
     SwerveControl_DW.Delay_DSTATE_l[1] = SwerveControl_B.Saturation_e;
 
-    // Update for Delay: '<S22>/Delay'
+    // Update for Delay: '<S78>/Delay'
     SwerveControl_DW.Delay_DSTATE_g[0] = SwerveControl_DW.Delay_DSTATE_g[1];
     SwerveControl_DW.Delay_DSTATE_g[1] = SwerveControl_B.Saturation_p;
 
-    // Update for Delay: '<S11>/Delay'
+    // Update for Delay: '<S67>/Delay'
     SwerveControl_DW.Delay_DSTATE_b[0] = SwerveControl_DW.Delay_DSTATE_b[1];
     SwerveControl_DW.Delay_DSTATE_b[1] = SwerveControl_B.Saturation;
-    srUpdateBC(SwerveControl_DW.Subsystem_SubsysRanBC);
-  } else if (SwerveControl_DW.Subsystem_MODE) {
-    // Disable for Saturate: '<S19>/Saturation' incorporates:
+    srUpdateBC(SwerveControl_DW.Chassis_Control_Enabled_SubsysR);
+  } else if (SwerveControl_DW.Chassis_Control_Enabled_MODE) {
+    // Disable for Saturate: '<S75>/Saturation' incorporates:
     //   Outport: '<S1>/DJI_Current'
 
     SwerveControl_B.Saturation = SwerveControl_P.DJI_Current_Y0;
 
-    // Disable for Saturate: '<S30>/Saturation' incorporates:
+    // Disable for Saturate: '<S86>/Saturation' incorporates:
     //   Outport: '<S1>/DJI_Current'
 
     SwerveControl_B.Saturation_p = SwerveControl_P.DJI_Current_Y0;
 
-    // Disable for Saturate: '<S41>/Saturation' incorporates:
+    // Disable for Saturate: '<S97>/Saturation' incorporates:
     //   Outport: '<S1>/DJI_Current'
 
     SwerveControl_B.Saturation_e = SwerveControl_P.DJI_Current_Y0;
 
-    // Disable for Saturate: '<S52>/Saturation' incorporates:
+    // Disable for Saturate: '<S108>/Saturation' incorporates:
     //   Outport: '<S1>/DJI_Current'
 
     SwerveControl_B.Saturation_f = SwerveControl_P.DJI_Current_Y0;
@@ -1353,15 +1346,11 @@ void SwerveController::step()
     // Disable for Outport: '<S1>/steer_ff'
     SwerveControl_B.steer_ff[0] = SwerveControl_P.steer_ff_Y0;
 
-    // Disable for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-    //   Outport: '<S1>/dm_kp'
+    // Disable for Outport: '<S1>/dm_kp'
+    SwerveControl_B.dm_kp[0] = SwerveControl_P.dm_kp_Y0;
 
-    SwerveControl_B.OutportBufferFordm_kp[0] = SwerveControl_P.dm_kp_Y0;
-
-    // Disable for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-    //   Outport: '<S1>/dm_kd'
-
-    SwerveControl_B.OutportBufferFordm_kd[0] = SwerveControl_P.dm_kd_Y0;
+    // Disable for Outport: '<S1>/dm_kd'
+    SwerveControl_B.dm_kd[0] = SwerveControl_P.dm_kd_Y0;
 
     // Disable for Outport: '<S1>/raw_command'
     SwerveControl_B.raw_command[1] = SwerveControl_P.raw_command_Y0;
@@ -1369,15 +1358,11 @@ void SwerveController::step()
     // Disable for Outport: '<S1>/steer_ff'
     SwerveControl_B.steer_ff[1] = SwerveControl_P.steer_ff_Y0;
 
-    // Disable for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-    //   Outport: '<S1>/dm_kp'
+    // Disable for Outport: '<S1>/dm_kp'
+    SwerveControl_B.dm_kp[1] = SwerveControl_P.dm_kp_Y0;
 
-    SwerveControl_B.OutportBufferFordm_kp[1] = SwerveControl_P.dm_kp_Y0;
-
-    // Disable for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-    //   Outport: '<S1>/dm_kd'
-
-    SwerveControl_B.OutportBufferFordm_kd[1] = SwerveControl_P.dm_kd_Y0;
+    // Disable for Outport: '<S1>/dm_kd'
+    SwerveControl_B.dm_kd[1] = SwerveControl_P.dm_kd_Y0;
 
     // Disable for Outport: '<S1>/raw_command'
     SwerveControl_B.raw_command[2] = SwerveControl_P.raw_command_Y0;
@@ -1385,15 +1370,11 @@ void SwerveController::step()
     // Disable for Outport: '<S1>/steer_ff'
     SwerveControl_B.steer_ff[2] = SwerveControl_P.steer_ff_Y0;
 
-    // Disable for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-    //   Outport: '<S1>/dm_kp'
+    // Disable for Outport: '<S1>/dm_kp'
+    SwerveControl_B.dm_kp[2] = SwerveControl_P.dm_kp_Y0;
 
-    SwerveControl_B.OutportBufferFordm_kp[2] = SwerveControl_P.dm_kp_Y0;
-
-    // Disable for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-    //   Outport: '<S1>/dm_kd'
-
-    SwerveControl_B.OutportBufferFordm_kd[2] = SwerveControl_P.dm_kd_Y0;
+    // Disable for Outport: '<S1>/dm_kd'
+    SwerveControl_B.dm_kd[2] = SwerveControl_P.dm_kd_Y0;
 
     // Disable for Outport: '<S1>/raw_command'
     SwerveControl_B.raw_command[3] = SwerveControl_P.raw_command_Y0;
@@ -1401,23 +1382,19 @@ void SwerveController::step()
     // Disable for Outport: '<S1>/steer_ff'
     SwerveControl_B.steer_ff[3] = SwerveControl_P.steer_ff_Y0;
 
-    // Disable for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-    //   Outport: '<S1>/dm_kp'
+    // Disable for Outport: '<S1>/dm_kp'
+    SwerveControl_B.dm_kp[3] = SwerveControl_P.dm_kp_Y0;
 
-    SwerveControl_B.OutportBufferFordm_kp[3] = SwerveControl_P.dm_kp_Y0;
-
-    // Disable for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-    //   Outport: '<S1>/dm_kd'
-
-    SwerveControl_B.OutportBufferFordm_kd[3] = SwerveControl_P.dm_kd_Y0;
+    // Disable for Outport: '<S1>/dm_kd'
+    SwerveControl_B.dm_kd[3] = SwerveControl_P.dm_kd_Y0;
 
     // Disable for Outport: '<S1>/ready'
     SwerveControl_B.ready = SwerveControl_P.ready_Y0;
-    SwerveControl_DW.Subsystem_MODE = false;
+    SwerveControl_DW.Chassis_Control_Enabled_MODE = false;
   }
 
   // End of Inport generated from: '<Root>/In Bus Element3'
-  // End of Outputs for SubSystem: '<Root>/Subsystem'
+  // End of Outputs for SubSystem: '<Root>/Chassis_Control_Enabled'
 
   // SignalConversion generated from: '<Root>/Chassis_Output_Bus_Outport_1'
   SwerveControl_B.dji_current[0] = SwerveControl_B.Saturation;
@@ -1456,12 +1433,10 @@ void SwerveController::step()
   SwerveControl_Y.Chassis_Output_Bus_dm_v_des[0] = SwerveControl_B.steer_ff[0];
 
   // Outport generated from: '<Root>/Out Bus Element3'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kp[0] =
-    SwerveControl_B.OutportBufferFordm_kp[0];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kp[0] = SwerveControl_B.dm_kp[0];
 
   // Outport generated from: '<Root>/Out Bus Element4'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kd[0] =
-    SwerveControl_B.OutportBufferFordm_kd[0];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kd[0] = SwerveControl_B.dm_kd[0];
 
   // Outport generated from: '<Root>/Out Bus Element'
   SwerveControl_Y.Chassis_Output_Bus_dm_p_cmd[1] = SwerveControl_B.raw_command[1];
@@ -1470,12 +1445,10 @@ void SwerveController::step()
   SwerveControl_Y.Chassis_Output_Bus_dm_v_des[1] = SwerveControl_B.steer_ff[1];
 
   // Outport generated from: '<Root>/Out Bus Element3'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kp[1] =
-    SwerveControl_B.OutportBufferFordm_kp[1];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kp[1] = SwerveControl_B.dm_kp[1];
 
   // Outport generated from: '<Root>/Out Bus Element4'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kd[1] =
-    SwerveControl_B.OutportBufferFordm_kd[1];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kd[1] = SwerveControl_B.dm_kd[1];
 
   // Outport generated from: '<Root>/Out Bus Element'
   SwerveControl_Y.Chassis_Output_Bus_dm_p_cmd[2] = SwerveControl_B.raw_command[2];
@@ -1484,12 +1457,10 @@ void SwerveController::step()
   SwerveControl_Y.Chassis_Output_Bus_dm_v_des[2] = SwerveControl_B.steer_ff[2];
 
   // Outport generated from: '<Root>/Out Bus Element3'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kp[2] =
-    SwerveControl_B.OutportBufferFordm_kp[2];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kp[2] = SwerveControl_B.dm_kp[2];
 
   // Outport generated from: '<Root>/Out Bus Element4'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kd[2] =
-    SwerveControl_B.OutportBufferFordm_kd[2];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kd[2] = SwerveControl_B.dm_kd[2];
 
   // Outport generated from: '<Root>/Out Bus Element'
   SwerveControl_Y.Chassis_Output_Bus_dm_p_cmd[3] = SwerveControl_B.raw_command[3];
@@ -1498,12 +1469,10 @@ void SwerveController::step()
   SwerveControl_Y.Chassis_Output_Bus_dm_v_des[3] = SwerveControl_B.steer_ff[3];
 
   // Outport generated from: '<Root>/Out Bus Element3'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kp[3] =
-    SwerveControl_B.OutportBufferFordm_kp[3];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kp[3] = SwerveControl_B.dm_kp[3];
 
   // Outport generated from: '<Root>/Out Bus Element4'
-  SwerveControl_Y.Chassis_Output_Bus_dm_kd[3] =
-    SwerveControl_B.OutportBufferFordm_kd[3];
+  SwerveControl_Y.Chassis_Output_Bus_dm_kd[3] = SwerveControl_B.dm_kd[3];
 
   // Update absolute time for base rate
   // The "clockTick0" counts the number of times the code of this task has
@@ -1524,10 +1493,10 @@ void SwerveController::initialize()
   (&SwerveControl_M)->Timing.stepSize0 = 0.001;
 
   // External mode info
-  (&SwerveControl_M)->Sizes.checksums[0] = (3356759904U);
-  (&SwerveControl_M)->Sizes.checksums[1] = (469343921U);
-  (&SwerveControl_M)->Sizes.checksums[2] = (2611834480U);
-  (&SwerveControl_M)->Sizes.checksums[3] = (1652966753U);
+  (&SwerveControl_M)->Sizes.checksums[0] = (3861806097U);
+  (&SwerveControl_M)->Sizes.checksums[1] = (3732894258U);
+  (&SwerveControl_M)->Sizes.checksums[2] = (1472269479U);
+  (&SwerveControl_M)->Sizes.checksums[3] = (3395317344U);
 
   {
     static const sysRanDType rtAlwaysEnabled{ SUBSYS_RAN_BC_ENABLE };
@@ -1537,11 +1506,16 @@ void SwerveController::initialize()
     (&SwerveControl_M)->extModeInfo = (&rt_ExtModeInfo);
     rteiSetSubSystemActiveVectorAddresses(&rt_ExtModeInfo, systemRan);
     systemRan[0] = &rtAlwaysEnabled;
-    systemRan[1] = (sysRanDType *)&SwerveControl_DW.Subsystem_SubsysRanBC;
-    systemRan[2] = (sysRanDType *)&SwerveControl_DW.Subsystem_SubsysRanBC;
-    systemRan[3] = (sysRanDType *)&SwerveControl_DW.Subsystem_SubsysRanBC;
-    systemRan[4] = (sysRanDType *)&SwerveControl_DW.Subsystem_SubsysRanBC;
-    systemRan[5] = (sysRanDType *)&SwerveControl_DW.Subsystem_SubsysRanBC;
+    systemRan[1] = (sysRanDType *)
+      &SwerveControl_DW.Chassis_Control_Enabled_SubsysR;
+    systemRan[2] = (sysRanDType *)
+      &SwerveControl_DW.Chassis_Control_Enabled_SubsysR;
+    systemRan[3] = (sysRanDType *)
+      &SwerveControl_DW.Chassis_Control_Enabled_SubsysR;
+    systemRan[4] = (sysRanDType *)
+      &SwerveControl_DW.Chassis_Control_Enabled_SubsysR;
+    systemRan[5] = (sysRanDType *)
+      &SwerveControl_DW.Chassis_Control_Enabled_SubsysR;
     systemRan[6] = &rtAlwaysEnabled;
     rteiSetModelMappingInfoPtr((&SwerveControl_M)->extModeInfo,
       &(&SwerveControl_M)->SpecialInfo.mappingInfo);
@@ -1550,130 +1524,130 @@ void SwerveController::initialize()
     rteiSetTPtr((&SwerveControl_M)->extModeInfo, rtmGetTPtr((&SwerveControl_M)));
   }
 
-  // InitializeConditions for UnitDelay: '<S18>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S74>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE[0] =
     SwerveControl_P.UnitDelay_InitialCondition;
 
-  // InitializeConditions for UnitDelay: '<S29>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S85>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE_p[0] =
     SwerveControl_P.UnitDelay_InitialCondition_o;
 
-  // InitializeConditions for UnitDelay: '<S40>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S96>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE_m[0] =
     SwerveControl_P.UnitDelay_InitialCondition_e;
 
-  // InitializeConditions for UnitDelay: '<S51>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S107>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE_mk[0] =
     SwerveControl_P.UnitDelay_InitialCondition_l;
 
-  // InitializeConditions for UnitDelay: '<S18>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S74>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE[1] =
     SwerveControl_P.UnitDelay_InitialCondition;
 
-  // InitializeConditions for UnitDelay: '<S29>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S85>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE_p[1] =
     SwerveControl_P.UnitDelay_InitialCondition_o;
 
-  // InitializeConditions for UnitDelay: '<S40>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S96>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE_m[1] =
     SwerveControl_P.UnitDelay_InitialCondition_e;
 
-  // InitializeConditions for UnitDelay: '<S51>/Unit Delay'
+  // InitializeConditions for UnitDelay: '<S107>/Unit Delay'
   SwerveControl_DW.UnitDelay_DSTATE_mk[1] =
     SwerveControl_P.UnitDelay_InitialCondition_l;
 
-  // InitializeConditions for UnitDelay: '<S6>/UD'
+  // InitializeConditions for UnitDelay: '<S66>/UD'
   //
-  //  Block description for '<S6>/UD':
+  //  Block description for '<S66>/UD':
   //
   //   Store in Global RAM
 
   SwerveControl_DW.UD_DSTATE[0] =
     SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-  // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+  // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
   SwerveControl_DW.DiscreteFilter_states[0] =
     SwerveControl_P.DiscreteFilter_InitialStates;
 
-  // InitializeConditions for UnitDelay: '<S6>/UD'
+  // InitializeConditions for UnitDelay: '<S66>/UD'
   //
-  //  Block description for '<S6>/UD':
+  //  Block description for '<S66>/UD':
   //
   //   Store in Global RAM
 
   SwerveControl_DW.UD_DSTATE[1] =
     SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-  // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+  // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
   SwerveControl_DW.DiscreteFilter_states[1] =
     SwerveControl_P.DiscreteFilter_InitialStates;
 
-  // InitializeConditions for UnitDelay: '<S6>/UD'
+  // InitializeConditions for UnitDelay: '<S66>/UD'
   //
-  //  Block description for '<S6>/UD':
+  //  Block description for '<S66>/UD':
   //
   //   Store in Global RAM
 
   SwerveControl_DW.UD_DSTATE[2] =
     SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-  // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+  // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
   SwerveControl_DW.DiscreteFilter_states[2] =
     SwerveControl_P.DiscreteFilter_InitialStates;
 
-  // InitializeConditions for UnitDelay: '<S6>/UD'
+  // InitializeConditions for UnitDelay: '<S66>/UD'
   //
-  //  Block description for '<S6>/UD':
+  //  Block description for '<S66>/UD':
   //
   //   Store in Global RAM
 
   SwerveControl_DW.UD_DSTATE[3] =
     SwerveControl_P.DiscreteDerivative_ICPrevScaled;
 
-  // InitializeConditions for DiscreteFilter: '<S1>/Discrete Filter'
+  // InitializeConditions for DiscreteFilter: '<S60>/Discrete Filter'
   SwerveControl_DW.DiscreteFilter_states[3] =
     SwerveControl_P.DiscreteFilter_InitialStates;
 
-  // InitializeConditions for Delay: '<S44>/Delay'
+  // InitializeConditions for Delay: '<S100>/Delay'
   SwerveControl_DW.Delay_DSTATE[0] = SwerveControl_P.Delay_InitialCondition;
 
-  // InitializeConditions for Delay: '<S33>/Delay'
+  // InitializeConditions for Delay: '<S89>/Delay'
   SwerveControl_DW.Delay_DSTATE_l[0] = SwerveControl_P.Delay_InitialCondition_m;
 
-  // InitializeConditions for Delay: '<S22>/Delay'
+  // InitializeConditions for Delay: '<S78>/Delay'
   SwerveControl_DW.Delay_DSTATE_g[0] = SwerveControl_P.Delay_InitialCondition_j;
 
-  // InitializeConditions for Delay: '<S11>/Delay'
+  // InitializeConditions for Delay: '<S67>/Delay'
   SwerveControl_DW.Delay_DSTATE_b[0] = SwerveControl_P.Delay_InitialCondition_d;
 
-  // InitializeConditions for Delay: '<S44>/Delay'
+  // InitializeConditions for Delay: '<S100>/Delay'
   SwerveControl_DW.Delay_DSTATE[1] = SwerveControl_P.Delay_InitialCondition;
 
-  // InitializeConditions for Delay: '<S33>/Delay'
+  // InitializeConditions for Delay: '<S89>/Delay'
   SwerveControl_DW.Delay_DSTATE_l[1] = SwerveControl_P.Delay_InitialCondition_m;
 
-  // InitializeConditions for Delay: '<S22>/Delay'
+  // InitializeConditions for Delay: '<S78>/Delay'
   SwerveControl_DW.Delay_DSTATE_g[1] = SwerveControl_P.Delay_InitialCondition_j;
 
-  // InitializeConditions for Delay: '<S11>/Delay'
+  // InitializeConditions for Delay: '<S67>/Delay'
   SwerveControl_DW.Delay_DSTATE_b[1] = SwerveControl_P.Delay_InitialCondition_d;
 
-  // SystemInitialize for Saturate: '<S19>/Saturation' incorporates:
+  // SystemInitialize for Saturate: '<S75>/Saturation' incorporates:
   //   Outport: '<S1>/DJI_Current'
 
   SwerveControl_B.Saturation = SwerveControl_P.DJI_Current_Y0;
 
-  // SystemInitialize for Saturate: '<S30>/Saturation' incorporates:
+  // SystemInitialize for Saturate: '<S86>/Saturation' incorporates:
   //   Outport: '<S1>/DJI_Current'
 
   SwerveControl_B.Saturation_p = SwerveControl_P.DJI_Current_Y0;
 
-  // SystemInitialize for Saturate: '<S41>/Saturation' incorporates:
+  // SystemInitialize for Saturate: '<S97>/Saturation' incorporates:
   //   Outport: '<S1>/DJI_Current'
 
   SwerveControl_B.Saturation_e = SwerveControl_P.DJI_Current_Y0;
 
-  // SystemInitialize for Saturate: '<S52>/Saturation' incorporates:
+  // SystemInitialize for Saturate: '<S108>/Saturation' incorporates:
   //   Outport: '<S1>/DJI_Current'
 
   SwerveControl_B.Saturation_f = SwerveControl_P.DJI_Current_Y0;
@@ -1684,15 +1658,11 @@ void SwerveController::initialize()
   // SystemInitialize for Outport: '<S1>/steer_ff'
   SwerveControl_B.steer_ff[0] = SwerveControl_P.steer_ff_Y0;
 
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-  //   Outport: '<S1>/dm_kp'
+  // SystemInitialize for Outport: '<S1>/dm_kp'
+  SwerveControl_B.dm_kp[0] = SwerveControl_P.dm_kp_Y0;
 
-  SwerveControl_B.OutportBufferFordm_kp[0] = SwerveControl_P.dm_kp_Y0;
-
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-  //   Outport: '<S1>/dm_kd'
-
-  SwerveControl_B.OutportBufferFordm_kd[0] = SwerveControl_P.dm_kd_Y0;
+  // SystemInitialize for Outport: '<S1>/dm_kd'
+  SwerveControl_B.dm_kd[0] = SwerveControl_P.dm_kd_Y0;
 
   // SystemInitialize for Outport: '<S1>/raw_command'
   SwerveControl_B.raw_command[1] = SwerveControl_P.raw_command_Y0;
@@ -1700,15 +1670,11 @@ void SwerveController::initialize()
   // SystemInitialize for Outport: '<S1>/steer_ff'
   SwerveControl_B.steer_ff[1] = SwerveControl_P.steer_ff_Y0;
 
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-  //   Outport: '<S1>/dm_kp'
+  // SystemInitialize for Outport: '<S1>/dm_kp'
+  SwerveControl_B.dm_kp[1] = SwerveControl_P.dm_kp_Y0;
 
-  SwerveControl_B.OutportBufferFordm_kp[1] = SwerveControl_P.dm_kp_Y0;
-
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-  //   Outport: '<S1>/dm_kd'
-
-  SwerveControl_B.OutportBufferFordm_kd[1] = SwerveControl_P.dm_kd_Y0;
+  // SystemInitialize for Outport: '<S1>/dm_kd'
+  SwerveControl_B.dm_kd[1] = SwerveControl_P.dm_kd_Y0;
 
   // SystemInitialize for Outport: '<S1>/raw_command'
   SwerveControl_B.raw_command[2] = SwerveControl_P.raw_command_Y0;
@@ -1716,15 +1682,11 @@ void SwerveController::initialize()
   // SystemInitialize for Outport: '<S1>/steer_ff'
   SwerveControl_B.steer_ff[2] = SwerveControl_P.steer_ff_Y0;
 
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-  //   Outport: '<S1>/dm_kp'
+  // SystemInitialize for Outport: '<S1>/dm_kp'
+  SwerveControl_B.dm_kp[2] = SwerveControl_P.dm_kp_Y0;
 
-  SwerveControl_B.OutportBufferFordm_kp[2] = SwerveControl_P.dm_kp_Y0;
-
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-  //   Outport: '<S1>/dm_kd'
-
-  SwerveControl_B.OutportBufferFordm_kd[2] = SwerveControl_P.dm_kd_Y0;
+  // SystemInitialize for Outport: '<S1>/dm_kd'
+  SwerveControl_B.dm_kd[2] = SwerveControl_P.dm_kd_Y0;
 
   // SystemInitialize for Outport: '<S1>/raw_command'
   SwerveControl_B.raw_command[3] = SwerveControl_P.raw_command_Y0;
@@ -1732,20 +1694,16 @@ void SwerveController::initialize()
   // SystemInitialize for Outport: '<S1>/steer_ff'
   SwerveControl_B.steer_ff[3] = SwerveControl_P.steer_ff_Y0;
 
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kp' incorporates:
-  //   Outport: '<S1>/dm_kp'
+  // SystemInitialize for Outport: '<S1>/dm_kp'
+  SwerveControl_B.dm_kp[3] = SwerveControl_P.dm_kp_Y0;
 
-  SwerveControl_B.OutportBufferFordm_kp[3] = SwerveControl_P.dm_kp_Y0;
-
-  // SystemInitialize for SignalConversion generated from: '<S1>/dm_kd' incorporates:
-  //   Outport: '<S1>/dm_kd'
-
-  SwerveControl_B.OutportBufferFordm_kd[3] = SwerveControl_P.dm_kd_Y0;
+  // SystemInitialize for Outport: '<S1>/dm_kd'
+  SwerveControl_B.dm_kd[3] = SwerveControl_P.dm_kd_Y0;
 
   // SystemInitialize for Outport: '<S1>/ready'
   SwerveControl_B.ready = SwerveControl_P.ready_Y0;
 
-  // End of SystemInitialize for SubSystem: '<Root>/Subsystem'
+  // End of SystemInitialize for SubSystem: '<Root>/Chassis_Control_Enabled'
 }
 
 // Model terminate function
