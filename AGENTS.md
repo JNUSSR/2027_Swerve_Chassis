@@ -13,7 +13,7 @@
 - **当前已实车验收基线**：**阶段二（Stage 2）已实车跑通并存档**
   - 4 舵轮底盘 1 kHz 闭环控制（M3508/C620 + 达妙 MIT 转向电机，FDCAN2）+ iBUS 遥控（UART7）；
   - 板载 BMI088 + 6 轴 VQF 姿态解算（SPI2 链式 DMA + EXTI15_10），提供 `BSP_BMI088.Get_Attitude()`；
-  - Simulink Embedded Coder `SwerveControl`（当前快照 **v1.20**，含航向保持/PID）+ XCP External Mode（USART10，921600 8N1，500 Hz 2 分频采样，实车在线观测与调参已验证）；
+  - Simulink Embedded Coder `SwerveControl`（当前已合入 `main` 基线 **v1.26**：规范化三页 Mask 参数面板版，含航向保持/PID、统一 `800 rad/s²` 斜坡与 `.sldd` 数据字典，已实车验证可用）+ XCP External Mode（USART10，921600 8N1，500 Hz 2 分频采样）；
   - CMake 配置期自动同步 Simulink 生成代码与 `SwerveControl.mk` XCP 宏；
   - XCP 大块内存池与 UART10 软队列已迁入 `RAM_D1`（320 KB），`DTCMRAM` 占用回落至 ~70.2%。
 
@@ -22,10 +22,9 @@
 ## 2. 协作与 Git 规范（必须遵守）
 
 1. **分工流程（当涉及新功能或重要代码修改时）**：
-   - 先与用户商讨技术方案，对齐实时约束、硬件安全边界与 Simulink 接口；
-   - 将定稿方案交由 **Codex (`gpt-6.2-astra`, `high`)** 复审并负责编码实现；
-   - **重要**：如用户环境存在持续性的 Codex 开发会话，优先沿用该持久会话继续沟通与实施，避免反复另起零散新会话；
-   - 编码完成后由主 Agent 做独立终审复核（代码 diff、四配置编译、ELF 节表/符号检查、主机单测）再向用户汇报。
+   - 主 Agent 负责与用户讨论技术方案、对齐实时约束/硬件安全边界与 Simulink 接口，并持续维护上下文文档；
+   - 具体代码与算法实现交由**独立持久对话**中的 **Codex (`gpt-6.3-astra`, `high`)** 自主敲定实现方法并落地（主 Agent 只给清晰的目标、边界与精简验收标准，不替其规定代码细节，优先保持持久协作而非一次性子任务）；
+   - 编码完成后由主 Agent 复核关键改动、编译/单测/内存结果，同步更新文档并向用户汇报。
 2. **Git 安全红线**：
    - 未经用户明确要求，**不要自动 `git push`** 或强推；
    - 切勿提交本机路径文件 `CMakeUserPresets.json`（已通过 `.git/info/exclude` 忽略）；
