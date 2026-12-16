@@ -7,9 +7,9 @@
 //
 // Code generated for Simulink model 'SwerveControl'.
 //
-// Model version                  : 1.26
+// Model version                  : 1.27
 // Simulink Coder version         : 24.2 (R2024b) 21-Jun-2024
-// C/C++ source code generated on : Wed Dec 16 14:44:03 2026
+// C/C++ source code generated on : Wed Dec 16 19:03:12 2026
 //
 // Target selection: ert.tlc
 // Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -21,8 +21,8 @@
 #include "SwerveControl.h"
 #include <cmath>
 #include "SwerveControl_private.h"
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include "cmath"
 #include "rt_defines.h"
 
@@ -90,15 +90,15 @@ void SwerveController::step()
   float best_continuity;
   float continuity;
   float cost;
-  float distance;
   float mode;
+  float rtb_Diff_idx_1;
   float rtb_Subtract;
   float rtb_Subtract_a;
   float rtb_Subtract_g;
   float rtb_Subtract_jp;
-  int32_t b_k;
-  int32_t k;
-  int32_t qY_0;
+  int32_t b_step;
+  int32_t c_step;
+  int32_t q0;
   uint32_t qY;
   bool exitg1;
   bool tied;
@@ -354,24 +354,27 @@ void SwerveController::step()
         if (SwerveControl_DW.settle_ticks <= 550) {
           SwerveControl_DW.settle_ticks = 0U;
         } else {
-          qY_0 = static_cast<int32_t>(SwerveControl_DW.settle_ticks -
+          SwerveControl_B.k = static_cast<int32_t>(SwerveControl_DW.settle_ticks
+            -
             /*MW:operator MISRA2012:D4.1 CERT-C:INT30-C 'Justifying MISRA C rule violation'*/
             /*MW:OvSatOk*/ 1U);
           if (static_cast<int32_t>(SwerveControl_DW.settle_ticks - 1U) >
               SwerveControl_DW.settle_ticks) {
-            qY_0 = 0;
+            SwerveControl_B.k = 0;
           }
 
-          SwerveControl_DW.settle_ticks = static_cast<uint16_t>(qY_0);
+          SwerveControl_DW.settle_ticks = static_cast<uint16_t>
+            (SwerveControl_B.k);
         }
       } else {
-        qY_0 = static_cast<int32_t>(SwerveControl_DW.settle_ticks - 1U);
+        SwerveControl_B.k = static_cast<int32_t>(SwerveControl_DW.settle_ticks -
+          1U);
         if (static_cast<int32_t>(SwerveControl_DW.settle_ticks - 1U) >
             SwerveControl_DW.settle_ticks) {
-          qY_0 = 0;
+          SwerveControl_B.k = 0;
         }
 
-        SwerveControl_DW.settle_ticks = static_cast<uint16_t>(qY_0);
+        SwerveControl_DW.settle_ticks = static_cast<uint16_t>(SwerveControl_B.k);
       }
 
       mode = 2.0F;
@@ -581,17 +584,17 @@ void SwerveController::step()
         }
 
         tied = true;
-        qY_0 = 0;
+        SwerveControl_B.k = 0;
         exitg1 = false;
-        while ((!exitg1) && (qY_0 < 4)) {
+        while ((!exitg1) && (SwerveControl_B.k < 4)) {
           if (static_cast<bool>(static_cast<int32_t>
-                                (SwerveControl_DW.position[qY_0] ==
-                                 SwerveControl_P.u_Swerve_Kinematics_SteeringOff[
-                                 qY_0]) ^ 1)) {
+                                (SwerveControl_DW.position[SwerveControl_B.k] ==
+                SwerveControl_P.u_Swerve_Kinematics_SteeringOff[SwerveControl_B.k])
+                                ^ 1)) {
             tied = false;
             exitg1 = true;
           } else {
-            qY_0++;
+            SwerveControl_B.k++;
           }
         }
 
@@ -600,15 +603,17 @@ void SwerveController::step()
           SwerveControl_B.y[1] = std::abs(SwerveControl_B.theta_actual[1]);
           SwerveControl_B.y[2] = std::abs(SwerveControl_B.theta_actual[2]);
           SwerveControl_B.y[3] = std::abs(SwerveControl_B.theta_actual[3]);
-          qY_0 = 0;
+          SwerveControl_B.k = 0;
           exitg1 = false;
-          while ((!exitg1) && (qY_0 < 4)) {
-            if (static_cast<bool>(static_cast<int32_t>(SwerveControl_B.y[qY_0] <=
-                  SwerveControl_P.u_Swerve_Kinematics_HomeToleran) ^ 1)) {
+          while ((!exitg1) && (SwerveControl_B.k < 4)) {
+            if (static_cast<bool>(static_cast<int32_t>
+                                  (SwerveControl_B.y[SwerveControl_B.k] <=
+                                   SwerveControl_P.u_Swerve_Kinematics_HomeToleran)
+                                  ^ 1)) {
               tied = false;
               exitg1 = true;
             } else {
-              qY_0++;
+              SwerveControl_B.k++;
             }
           }
 
@@ -656,86 +661,125 @@ void SwerveController::step()
         SwerveControl_B.y[2] = SwerveControl_B.speed;
         SwerveControl_B.y[3] = SwerveControl_P.u_Swerve_Kinematics_ChassisWidt /
           2.0F;
-        for (qY_0 = 0; qY_0 < 4; qY_0++) {
+        for (SwerveControl_B.b_i = 0; SwerveControl_B.b_i < 4;
+             SwerveControl_B.b_i++) {
           SwerveControl_B.vx = SwerveControl_U.Chassis_Input_Bus_twist[0] - mode
-            * SwerveControl_B.y[qY_0];
-          SwerveControl_B.vy = mode * SwerveControl_B.x[qY_0] +
+            * SwerveControl_B.y[SwerveControl_B.b_i];
+          SwerveControl_B.vy = mode * SwerveControl_B.x[SwerveControl_B.b_i] +
             SwerveControl_U.Chassis_Input_Bus_twist[1];
           SwerveControl_B.speed = rt_hypotf_snf(SwerveControl_B.vx,
             SwerveControl_B.vy);
           if (SwerveControl_B.speed <= 0.01F) {
-            SwerveControl_DW.holding[qY_0] = true;
+            SwerveControl_DW.holding[SwerveControl_B.b_i] = true;
           } else if (SwerveControl_B.speed >= 0.02F) {
-            SwerveControl_DW.holding[qY_0] = false;
+            SwerveControl_DW.holding[SwerveControl_B.b_i] = false;
           }
 
           SwerveControl_B.error = 0.0F;
           if (static_cast<bool>(static_cast<int32_t>
-                                (SwerveControl_DW.holding[qY_0]) ^ 1)) {
+                                (SwerveControl_DW.holding[SwerveControl_B.b_i]) ^
+                                1)) {
             SwerveControl_B.error = rt_atan2f_snf(SwerveControl_B.vy,
               SwerveControl_B.vx);
-            SwerveControl_B.vx = SwerveControl_DW.target[qY_0];
+            SwerveControl_B.vy =
+              SwerveControl_P.u_Swerve_Kinematics_SteeringOff[SwerveControl_B.b_i];
+            SwerveControl_B.vx = SwerveControl_B.vy -
+              SwerveControl_DW.position[SwerveControl_B.b_i];
+            rtb_Diff_idx_1 = SwerveControl_DW.target[SwerveControl_B.b_i];
+            SwerveControl_B.vy = std::round((SwerveControl_B.vy -
+              SwerveControl_B.error) / 3.14159274F);
+            if (SwerveControl_B.vy < 2.14748365E+9F) {
+              if (SwerveControl_B.vy >= -2.14748365E+9F) {
+                q0 = static_cast<int32_t>(SwerveControl_B.vy);
+              } else {
+                q0 = INT32_MIN;
+              }
+            } else {
+              q0 = INT32_MAX;
+            }
+
             SwerveControl_B.vy = 0.0F;
             SwerveControl_B.continuing_k = 0;
             SwerveControl_B.continuity_cost = (rtInfF);
-            for (k = 0; k < 9; k++) {
-              SwerveControl_B.candidate = (static_cast<float>(k) - 4.0F) *
+            for (b_step = 0; b_step < 11; b_step++) {
+              if (static_cast<bool>((b_step - 5 < INT32_MIN - q0) & (q0 < 0))) {
+                SwerveControl_B.k = INT32_MIN;
+              } else if (static_cast<bool>((b_step - 5 > INT32_MAX - q0) & (q0 >
+                0))) {
+                SwerveControl_B.k = INT32_MAX;
+              } else {
+                SwerveControl_B.k = (b_step + q0) - 5;
+              }
+
+              SwerveControl_B.candidate = static_cast<float>(SwerveControl_B.k) *
                 3.14159274F + SwerveControl_B.error;
-              distance = std::abs(SwerveControl_B.candidate - SwerveControl_B.vx);
-              if ((distance < SwerveControl_B.continuity_cost - 1.0E-6F) ||
-                  ((std::abs(distance - SwerveControl_B.continuity_cost) <=
-                    1.0E-6F) && (std::abs(SwerveControl_B.candidate) < std::abs
-                                 (SwerveControl_B.vy)))) {
+              SwerveControl_B.distance = std::abs(SwerveControl_B.candidate -
+                rtb_Diff_idx_1);
+              if ((SwerveControl_B.distance < SwerveControl_B.continuity_cost -
+                   1.0E-6F) || ((std::abs(SwerveControl_B.distance -
+                     SwerveControl_B.continuity_cost) <= 1.0E-6F) && (std::abs
+                    (SwerveControl_B.candidate) < std::abs(SwerveControl_B.vy))))
+              {
                 SwerveControl_B.vy = SwerveControl_B.candidate;
-                SwerveControl_B.continuing_k = k - 4;
-                SwerveControl_B.continuity_cost = distance;
+                SwerveControl_B.continuing_k = SwerveControl_B.k;
+                SwerveControl_B.continuity_cost = SwerveControl_B.distance;
               }
             }
 
             SwerveControl_B.continuity_cost = 0.0F;
-            k = 0;
-            distance = (rtInfF);
+            b_step = 0;
+            SwerveControl_B.distance = (rtInfF);
             best_continuity = (rtInfF);
-            for (b_k = 0; b_k < 9; b_k++) {
-              SwerveControl_B.candidate = (static_cast<float>(b_k) - 4.0F) *
+            for (c_step = 0; c_step < 11; c_step++) {
+              if (static_cast<bool>((c_step - 5 < INT32_MIN - q0) & (q0 < 0))) {
+                SwerveControl_B.k = INT32_MIN;
+              } else if (static_cast<bool>((c_step - 5 > INT32_MAX - q0) & (q0 >
+                0))) {
+                SwerveControl_B.k = INT32_MAX;
+              } else {
+                SwerveControl_B.k = (c_step + q0) - 5;
+              }
+
+              SwerveControl_B.candidate = static_cast<float>(SwerveControl_B.k) *
                 3.14159274F + SwerveControl_B.error;
-              if (static_cast<bool>(static_cast<bool>(static_cast<int32_t>
-                    (SwerveControl_B.candidate < -6.28318548F) ^ 1) &
-                                    static_cast<bool>(static_cast<int32_t>
-                    (SwerveControl_B.candidate > 6.28318548F) ^ 1))) {
-                cost = std::abs(SwerveControl_B.candidate -
-                                SwerveControl_B.theta_actual[qY_0]);
-                continuity = std::abs(SwerveControl_B.candidate -
-                                      SwerveControl_B.vx);
-                tied = (std::abs(cost - distance) <= 1.0E-6F);
+              if (static_cast<bool>(static_cast<int32_t>(std::abs
+                    (SwerveControl_P.u_Swerve_Kinematics_SteeringOff[SwerveControl_B.b_i]
+                     - SwerveControl_B.candidate) > 11.0F) ^ 1)) {
+                cost = std::abs(SwerveControl_B.candidate - SwerveControl_B.vx);
+                continuity = std::abs(SwerveControl_B.candidate - rtb_Diff_idx_1);
+                tied = (std::abs(cost - SwerveControl_B.distance) <= 1.0E-6F);
                 if ((static_cast<bool>((continuity < best_continuity - 1.0E-6F)
-                                       & tied) | (cost < distance - 1.0E-6F)) ||
-                    (tied && (std::abs(continuity - best_continuity) <= 1.0E-6F)
-                     && (std::abs(SwerveControl_B.candidate) < std::abs
-                         (SwerveControl_B.continuity_cost)))) {
+                                       & tied) | (cost <
+                      SwerveControl_B.distance - 1.0E-6F)) || (tied && (std::abs
+                      (continuity - best_continuity) <= 1.0E-6F) && (std::abs
+                      (SwerveControl_B.candidate) < std::abs
+                      (SwerveControl_B.continuity_cost)))) {
                   SwerveControl_B.continuity_cost = SwerveControl_B.candidate;
-                  k = b_k - 4;
-                  distance = cost;
+                  b_step = SwerveControl_B.k;
+                  SwerveControl_B.distance = cost;
                   best_continuity = continuity;
                 }
               }
             }
 
-            if ((std::abs(SwerveControl_B.vy) <= 6.28318548F) && (std::abs
-                 (SwerveControl_B.vy - SwerveControl_B.theta_actual[qY_0]) -
-                 distance < 0.0872664601F)) {
+            if ((std::abs
+                 (SwerveControl_P.u_Swerve_Kinematics_SteeringOff[SwerveControl_B.b_i]
+                  - SwerveControl_B.vy) <= 11.0F) && (std::abs
+                 (SwerveControl_B.vy - SwerveControl_B.vx) -
+                 SwerveControl_B.distance < 0.0872664601F)) {
               SwerveControl_B.continuity_cost = SwerveControl_B.vy;
-              k = SwerveControl_B.continuing_k;
+              b_step = SwerveControl_B.continuing_k;
             }
 
-            SwerveControl_B.continuing_k = 1;
-            if (k - ((k >> 1) << 1) != 0) {
-              SwerveControl_B.continuing_k = -1;
+            SwerveControl_B.k = 1;
+            if (b_step - ((b_step >> 1) << 1) != 0) {
+              SwerveControl_B.k = -1;
             }
 
-            SwerveControl_DW.target[qY_0] = SwerveControl_B.continuity_cost;
+            SwerveControl_DW.target[SwerveControl_B.b_i] =
+              SwerveControl_B.continuity_cost;
             SwerveControl_B.error = std::abs(SwerveControl_B.continuity_cost -
-              SwerveControl_B.theta_actual[qY_0]);
+              SwerveControl_B.theta_actual[SwerveControl_B.b_i]);
             if (SwerveControl_B.error <= 0.0872664601F) {
               SwerveControl_B.error = 1.0F;
             } else if (SwerveControl_B.error >= 1.57079637F) {
@@ -746,8 +790,7 @@ void SwerveController::step()
             }
 
             SwerveControl_B.error = std::fmin(std::fmax(SwerveControl_B.speed *
-              static_cast<float>(SwerveControl_B.continuing_k) *
-              SwerveControl_B.error *
+              static_cast<float>(SwerveControl_B.k) * SwerveControl_B.error *
               SwerveControl_P.u_Swerve_Kinematics_GearRatio /
               SwerveControl_P.u_Swerve_Kinematics_WheelRadius,
               -SwerveControl_P.u_Swerve_Kinematics_DriveMaxSpe),
@@ -756,20 +799,20 @@ void SwerveController::step()
 
           SwerveControl_B.speed =
             SwerveControl_P.u_Swerve_Kinematics_DriveAccele * 0.001F;
-          SwerveControl_B.vy = SwerveControl_DW.drive[qY_0];
-          SwerveControl_DW.drive[qY_0] = std::fmin(std::fmax
-            (SwerveControl_B.error - SwerveControl_B.vy, -SwerveControl_B.speed),
-            SwerveControl_B.speed) + SwerveControl_B.vy;
+          SwerveControl_B.vx = SwerveControl_DW.drive[SwerveControl_B.b_i];
+          SwerveControl_DW.drive[SwerveControl_B.b_i] = std::fmin(std::fmax
+            (SwerveControl_B.error - SwerveControl_B.vx, -SwerveControl_B.speed),
+            SwerveControl_B.speed) + SwerveControl_B.vx;
           SwerveControl_B.speed =
-            SwerveControl_P.u_Swerve_Kinematics_SteeringOff[qY_0] -
-            SwerveControl_DW.target[qY_0];
+            SwerveControl_P.u_Swerve_Kinematics_SteeringOff[SwerveControl_B.b_i]
+            - SwerveControl_DW.target[SwerveControl_B.b_i];
           SwerveControl_B.error = SwerveControl_P.u_Swerve_Kinematics_SteerRate *
             0.001F;
-          SwerveControl_B.continuity_cost = SwerveControl_DW.position[qY_0];
-          SwerveControl_B.vx = SwerveControl_B.speed -
-            SwerveControl_B.continuity_cost;
+          rtb_Diff_idx_1 = SwerveControl_DW.position[SwerveControl_B.b_i];
+          SwerveControl_B.vx = SwerveControl_B.speed - rtb_Diff_idx_1;
           if (std::abs(SwerveControl_B.vx) <= SwerveControl_B.error) {
-            SwerveControl_DW.position[qY_0] = SwerveControl_B.speed;
+            SwerveControl_DW.position[SwerveControl_B.b_i] =
+              SwerveControl_B.speed;
           } else {
             if (std::isnan(SwerveControl_B.vx)) {
               SwerveControl_B.vy = (rtNaNF);
@@ -779,8 +822,8 @@ void SwerveController::step()
               SwerveControl_B.vy = (SwerveControl_B.vx > 0.0F);
             }
 
-            SwerveControl_DW.position[qY_0] = SwerveControl_B.vy *
-              SwerveControl_B.error + SwerveControl_B.continuity_cost;
+            SwerveControl_DW.position[SwerveControl_B.b_i] = SwerveControl_B.vy *
+              SwerveControl_B.error + rtb_Diff_idx_1;
           }
         }
       }
@@ -893,8 +936,7 @@ void SwerveController::step()
     //
     //   Store in Global RAM
 
-    SwerveControl_B.continuity_cost = SwerveControl_B.speed -
-      SwerveControl_DW.UD_DSTATE[1];
+    rtb_Diff_idx_1 = SwerveControl_B.speed - SwerveControl_DW.UD_DSTATE[1];
 
     // SampleTimeMath: '<S66>/TSamp'
     //
@@ -953,18 +995,18 @@ void SwerveController::step()
     SwerveControl_B.vx = SwerveControl_B.error;
     SwerveControl_B.DiscreteFilter[0] = SwerveControl_P.DiscreteFilter_NumCoef *
       SwerveControl_B.error;
-    SwerveControl_B.error = (SwerveControl_B.continuity_cost -
+    SwerveControl_B.error = (rtb_Diff_idx_1 -
       SwerveControl_P.DiscreteFilter_DenCoef[1] *
       SwerveControl_DW.DiscreteFilter_states[1]) /
       SwerveControl_P.DiscreteFilter_DenCoef[0];
-    SwerveControl_B.continuity_cost = SwerveControl_B.error;
+    rtb_Diff_idx_1 = SwerveControl_B.error;
     SwerveControl_B.DiscreteFilter[1] = SwerveControl_P.DiscreteFilter_NumCoef *
       SwerveControl_B.error;
     SwerveControl_B.error = (SwerveControl_B.vy -
       SwerveControl_P.DiscreteFilter_DenCoef[1] *
       SwerveControl_DW.DiscreteFilter_states[2]) /
       SwerveControl_P.DiscreteFilter_DenCoef[0];
-    SwerveControl_B.candidate = SwerveControl_B.error;
+    SwerveControl_B.continuity_cost = SwerveControl_B.error;
     SwerveControl_B.DiscreteFilter[2] = SwerveControl_P.DiscreteFilter_NumCoef *
       SwerveControl_B.error;
     SwerveControl_B.error = ((SwerveControl_B.speed -
@@ -1271,7 +1313,7 @@ void SwerveController::step()
     SwerveControl_DW.UD_DSTATE[1] = SwerveControl_B.y[1];
 
     // Update for DiscreteFilter: '<S60>/Discrete Filter'
-    SwerveControl_DW.DiscreteFilter_states[1] = SwerveControl_B.continuity_cost;
+    SwerveControl_DW.DiscreteFilter_states[1] = rtb_Diff_idx_1;
 
     // Update for UnitDelay: '<S66>/UD' incorporates:
     //   SampleTimeMath: '<S66>/TSamp'
@@ -1286,7 +1328,7 @@ void SwerveController::step()
     SwerveControl_DW.UD_DSTATE[2] = SwerveControl_B.y[2];
 
     // Update for DiscreteFilter: '<S60>/Discrete Filter'
-    SwerveControl_DW.DiscreteFilter_states[2] = SwerveControl_B.candidate;
+    SwerveControl_DW.DiscreteFilter_states[2] = SwerveControl_B.continuity_cost;
 
     // Update for UnitDelay: '<S66>/UD' incorporates:
     //   SampleTimeMath: '<S66>/TSamp'
@@ -1493,10 +1535,10 @@ void SwerveController::initialize()
   (&SwerveControl_M)->Timing.stepSize0 = 0.001;
 
   // External mode info
-  (&SwerveControl_M)->Sizes.checksums[0] = (3861806097U);
-  (&SwerveControl_M)->Sizes.checksums[1] = (3732894258U);
-  (&SwerveControl_M)->Sizes.checksums[2] = (1472269479U);
-  (&SwerveControl_M)->Sizes.checksums[3] = (3395317344U);
+  (&SwerveControl_M)->Sizes.checksums[0] = (1684240881U);
+  (&SwerveControl_M)->Sizes.checksums[1] = (1119534763U);
+  (&SwerveControl_M)->Sizes.checksums[2] = (876819260U);
+  (&SwerveControl_M)->Sizes.checksums[3] = (2115482427U);
 
   {
     static const sysRanDType rtAlwaysEnabled{ SUBSYS_RAN_BC_ENABLE };
