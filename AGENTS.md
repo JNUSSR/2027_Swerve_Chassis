@@ -13,7 +13,7 @@
 - **当前已实车验收基线**：**阶段二（Stage 2）已实车跑通并存档**
   - 4 舵轮底盘 1 kHz 闭环控制（M3508/C620 + 达妙 MIT 转向电机，FDCAN2）+ iBUS 遥控（UART7）；
   - 板载 BMI088 + 6 轴 VQF 姿态解算（SPI2 链式 DMA + EXTI15_10），提供 `BSP_BMI088.Get_Attitude()`；
-  - Simulink Embedded Coder `SwerveControl`（当前已合入 `main` 基线 **v1.27**：规范化三页 Mask 参数面板版，限速轨迹角选支 + 原始电机坐标 `±11.0 rad` 安全软限位 + 统一 `800 rad/s²` 斜坡 + `.sldd` 数据字典，含航向保持/PID，已实车验证可用）+ XCP External Mode（USART10，921600 8N1，500 Hz 2 分频采样）；
+  - Simulink Embedded Coder `SwerveControl`（当前已合入 `main` 基线 **v1.33**：规范化 Mask 参数面板版，含 `Twist_Planner` 世界系共享摩擦圆规划器 `2.1 m/s²` + 限速轨迹角选支 + 原始电机坐标 `±11.0 rad` 安全软限位 + 底层 `2000 rad/s²` 保护斜坡 + `.sldd` 共享参数字典 + 航向保持/PID，已实车验证通过）+ XCP External Mode（USART10，921600 8N1，500 Hz 2 分频采样）；
   - CMake 配置期自动同步 Simulink 生成代码与 `SwerveControl.mk` XCP 宏；
   - XCP 大块内存池与 UART10 软队列已迁入 `RAM_D1`（320 KB），`DTCMRAM` 占用回落至 ~70.2%。
 

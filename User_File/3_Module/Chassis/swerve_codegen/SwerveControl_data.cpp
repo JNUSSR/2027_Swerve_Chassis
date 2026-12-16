@@ -7,9 +7,9 @@
 //
 // Code generated for Simulink model 'SwerveControl'.
 //
-// Model version                  : 1.27
+// Model version                  : 1.33
 // Simulink Coder version         : 24.2 (R2024b) 21-Jun-2024
-// C/C++ source code generated on : Wed Dec 16 19:03:12 2026
+// C/C++ source code generated on : Wed Dec 16 21:22:05 2026
 //
 // Target selection: ert.tlc
 // Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -22,30 +22,50 @@
 
 // Block parameters (default storage)
 SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
-  // Mask Parameter: u_Swerve_Kinematics_ChassisLeng
-  //  Referenced by: '<S3>/Swerve Control'
+  // Variable: SwerveChassisLength
+  //  Referenced by:
+  //    '<S3>/Swerve Control'
+  //    '<S5>/Plan_Twist'
 
   0.68F,
 
-  // Mask Parameter: u_Swerve_Kinematics_ChassisWidt
-  //  Referenced by: '<S3>/Swerve Control'
+  // Variable: SwerveChassisWidth
+  //  Referenced by:
+  //    '<S3>/Swerve Control'
+  //    '<S5>/Plan_Twist'
 
   0.68F,
+
+  // Variable: SwerveDriveMaxSpeed
+  //  Referenced by:
+  //    '<S3>/Swerve Control'
+  //    '<S5>/Plan_Twist'
+
+  800.0F,
+
+  // Variable: SwerveGearRatio
+  //  Referenced by:
+  //    '<S3>/Swerve Control'
+  //    '<S5>/Plan_Twist'
+
+  19.2032089F,
+
+  // Variable: SwerveWheelRadius
+  //  Referenced by:
+  //    '<S3>/Swerve Control'
+  //    '<S5>/Plan_Twist'
+
+  0.05F,
+
+  // Mask Parameter: Twist_Planner_AccelerationLimit
+  //  Referenced by: '<S5>/Plan_Twist'
+
+  2.1F,
 
   // Mask Parameter: u_Swerve_Kinematics_DriveAccele
   //  Referenced by: '<S3>/Swerve Control'
 
-  800.0F,
-
-  // Mask Parameter: u_Swerve_Kinematics_DriveMaxSpe
-  //  Referenced by: '<S3>/Swerve Control'
-
-  800.0F,
-
-  // Mask Parameter: u_Swerve_Kinematics_GearRatio
-  //  Referenced by: '<S3>/Swerve Control'
-
-  19.2032089F,
+  2000.0F,
 
   // Mask Parameter: u_Swerve_Kinematics_HomeDwellTi
   //  Referenced by: '<S3>/Swerve Control'
@@ -63,17 +83,17 @@ SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
   0.05F,
 
   // Mask Parameter: DiscreteDerivative_ICPrevScaled
-  //  Referenced by: '<S66>/UD'
+  //  Referenced by: '<S67>/UD'
 
   0.0F,
 
   // Mask Parameter: PIDController_LowerSaturationLi
-  //  Referenced by: '<S48>/Saturation'
+  //  Referenced by: '<S49>/Saturation'
 
   -1.0F,
 
   // Mask Parameter: PIDController_P
-  //  Referenced by: '<S46>/Proportional Gain'
+  //  Referenced by: '<S47>/Proportional Gain'
 
   2.5F,
 
@@ -103,27 +123,22 @@ SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
   { 0.026F, 0.0364F, 0.029F, -0.075F },
 
   // Mask Parameter: PIDController_UpperSaturationLi
-  //  Referenced by: '<S48>/Saturation'
+  //  Referenced by: '<S49>/Saturation'
 
   1.0F,
 
-  // Mask Parameter: u_Swerve_Kinematics_WheelRadius
-  //  Referenced by: '<S3>/Swerve Control'
-
-  0.05F,
-
   // Expression: 30
-  //  Referenced by: '<S65>/Constant2'
+  //  Referenced by: '<S66>/Constant2'
 
   30.0,
 
   // Expression: 0.1
-  //  Referenced by: '<S65>/Constant3'
+  //  Referenced by: '<S66>/Constant3'
 
   0.1,
 
   // Expression: [1080; 1080; 1080;1080]
-  //  Referenced by: '<S65>/Constant1'
+  //  Referenced by: '<S66>/Constant1'
 
   { 1080.0, 1080.0, 1080.0, 1080.0 },
 
@@ -158,64 +173,69 @@ SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
   0.0F,
 
   // Computed Parameter: UnitDelay_InitialCondition
-  //  Referenced by: '<S74>/Unit Delay'
+  //  Referenced by: '<S75>/Unit Delay'
 
   0.0F,
 
   // Computed Parameter: Gain_Gain
-  //  Referenced by: '<S74>/Gain'
+  //  Referenced by: '<S75>/Gain'
 
   { 1.0F, 0.0F },
 
   // Computed Parameter: Gain1_Gain
-  //  Referenced by: '<S74>/Gain1'
+  //  Referenced by: '<S75>/Gain1'
 
   { 0.273850977F, 21.8614597F },
 
   // Computed Parameter: UnitDelay_InitialCondition_o
-  //  Referenced by: '<S85>/Unit Delay'
+  //  Referenced by: '<S86>/Unit Delay'
 
   0.0F,
 
   // Computed Parameter: Gain_Gain_e
-  //  Referenced by: '<S85>/Gain'
+  //  Referenced by: '<S86>/Gain'
 
   { 1.0F, 0.0F },
 
   // Computed Parameter: Gain1_Gain_a
-  //  Referenced by: '<S85>/Gain1'
+  //  Referenced by: '<S86>/Gain1'
 
   { 0.273850977F, 21.8614597F },
 
   // Computed Parameter: UnitDelay_InitialCondition_e
-  //  Referenced by: '<S96>/Unit Delay'
+  //  Referenced by: '<S97>/Unit Delay'
 
   0.0F,
 
   // Computed Parameter: Gain_Gain_o
-  //  Referenced by: '<S96>/Gain'
+  //  Referenced by: '<S97>/Gain'
 
   { 1.0F, 0.0F },
 
   // Computed Parameter: Gain1_Gain_k
-  //  Referenced by: '<S96>/Gain1'
+  //  Referenced by: '<S97>/Gain1'
 
   { 0.273850977F, 21.8614597F },
 
   // Computed Parameter: UnitDelay_InitialCondition_l
-  //  Referenced by: '<S107>/Unit Delay'
+  //  Referenced by: '<S108>/Unit Delay'
 
   0.0F,
 
   // Computed Parameter: Gain_Gain_c
-  //  Referenced by: '<S107>/Gain'
+  //  Referenced by: '<S108>/Gain'
 
   { 1.0F, 0.0F },
 
   // Computed Parameter: Gain1_Gain_aw
-  //  Referenced by: '<S107>/Gain1'
+  //  Referenced by: '<S108>/Gain1'
 
   { 0.273850977F, 21.8614597F },
+
+  // Expression: single(0)
+  //  Referenced by: '<S1>/PlannedTwist_z1'
+
+  0.0F,
 
   // Computed Parameter: DeadZone_Start
   //  Referenced by: '<S2>/Dead Zone'
@@ -228,187 +248,187 @@ SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
   0.005F,
 
   // Computed Parameter: TSamp_WtEt
-  //  Referenced by: '<S66>/TSamp'
+  //  Referenced by: '<S67>/TSamp'
 
   1000.0F,
 
   // Computed Parameter: DiscreteFilter_NumCoef
-  //  Referenced by: '<S60>/Discrete Filter'
+  //  Referenced by: '<S61>/Discrete Filter'
 
   0.7F,
 
   // Computed Parameter: DiscreteFilter_DenCoef
-  //  Referenced by: '<S60>/Discrete Filter'
+  //  Referenced by: '<S61>/Discrete Filter'
 
   { 1.0F, -0.3F },
 
   // Computed Parameter: DiscreteFilter_InitialStates
-  //  Referenced by: '<S60>/Discrete Filter'
+  //  Referenced by: '<S61>/Discrete Filter'
 
   0.0F,
 
   // Computed Parameter: Gain_Gain_c5
-  //  Referenced by: '<S60>/Gain'
+  //  Referenced by: '<S61>/Gain'
 
   0.000934579468F,
 
   // Computed Parameter: Gain4_Gain
-  //  Referenced by: '<S107>/Gain4'
+  //  Referenced by: '<S108>/Gain4'
 
   { 0.295712411F, 21.8614597F },
 
   // Computed Parameter: Delay_InitialCondition
-  //  Referenced by: '<S100>/Delay'
+  //  Referenced by: '<S101>/Delay'
 
   0.0F,
 
   // Computed Parameter: Gain3_Gain
-  //  Referenced by: '<S107>/Gain3'
+  //  Referenced by: '<S108>/Gain3'
 
   { 1.08F, 0.0F },
 
   // Computed Parameter: Gain2_Gain
-  //  Referenced by: '<S107>/Gain2'
+  //  Referenced by: '<S108>/Gain2'
 
   { 1.0F, 0.0F, 0.001F, 1.0F },
 
   // Computed Parameter: Gain4_Gain_g
-  //  Referenced by: '<S96>/Gain4'
+  //  Referenced by: '<S97>/Gain4'
 
   { 0.295712411F, 21.8614597F },
 
   // Computed Parameter: Delay_InitialCondition_m
-  //  Referenced by: '<S89>/Delay'
+  //  Referenced by: '<S90>/Delay'
 
   0.0F,
 
   // Computed Parameter: Gain3_Gain_o
-  //  Referenced by: '<S96>/Gain3'
+  //  Referenced by: '<S97>/Gain3'
 
   { 1.08F, 0.0F },
 
   // Computed Parameter: Gain2_Gain_b
-  //  Referenced by: '<S96>/Gain2'
+  //  Referenced by: '<S97>/Gain2'
 
   { 1.0F, 0.0F, 0.001F, 1.0F },
 
   // Computed Parameter: Gain4_Gain_c
-  //  Referenced by: '<S85>/Gain4'
+  //  Referenced by: '<S86>/Gain4'
 
   { 0.295712411F, 21.8614597F },
 
   // Computed Parameter: Delay_InitialCondition_j
-  //  Referenced by: '<S78>/Delay'
+  //  Referenced by: '<S79>/Delay'
 
   0.0F,
 
   // Computed Parameter: Gain3_Gain_p
-  //  Referenced by: '<S85>/Gain3'
+  //  Referenced by: '<S86>/Gain3'
 
   { 1.08F, 0.0F },
 
   // Computed Parameter: Gain2_Gain_g
-  //  Referenced by: '<S85>/Gain2'
+  //  Referenced by: '<S86>/Gain2'
 
   { 1.0F, 0.0F, 0.001F, 1.0F },
 
   // Computed Parameter: Gain4_Gain_d
-  //  Referenced by: '<S74>/Gain4'
+  //  Referenced by: '<S75>/Gain4'
 
   { 0.295712411F, 21.8614597F },
 
   // Computed Parameter: Delay_InitialCondition_d
-  //  Referenced by: '<S67>/Delay'
+  //  Referenced by: '<S68>/Delay'
 
   0.0F,
 
   // Computed Parameter: Gain3_Gain_i
-  //  Referenced by: '<S74>/Gain3'
+  //  Referenced by: '<S75>/Gain3'
 
   { 1.08F, 0.0F },
 
   // Computed Parameter: Gain2_Gain_h
-  //  Referenced by: '<S74>/Gain2'
+  //  Referenced by: '<S75>/Gain2'
 
   { 1.0F, 0.0F, 0.001F, 1.0F },
 
   // Computed Parameter: Gain_Gain_h
-  //  Referenced by: '<S73>/Gain'
+  //  Referenced by: '<S74>/Gain'
 
   50.0F,
 
   // Computed Parameter: Gain1_Gain_b
-  //  Referenced by: '<S73>/Gain1'
+  //  Referenced by: '<S74>/Gain1'
 
   0.00092592591F,
 
   // Computed Parameter: Saturation_UpperSat
-  //  Referenced by: '<S75>/Saturation'
+  //  Referenced by: '<S76>/Saturation'
 
   10.0F,
 
   // Computed Parameter: Saturation_LowerSat
-  //  Referenced by: '<S75>/Saturation'
+  //  Referenced by: '<S76>/Saturation'
 
   -10.0F,
 
   // Computed Parameter: Gain_Gain_e0
-  //  Referenced by: '<S84>/Gain'
+  //  Referenced by: '<S85>/Gain'
 
   50.0F,
 
   // Computed Parameter: Gain1_Gain_kq
-  //  Referenced by: '<S84>/Gain1'
+  //  Referenced by: '<S85>/Gain1'
 
   0.00092592591F,
 
   // Computed Parameter: Saturation_UpperSat_h
-  //  Referenced by: '<S86>/Saturation'
+  //  Referenced by: '<S87>/Saturation'
 
   10.0F,
 
   // Computed Parameter: Saturation_LowerSat_n
-  //  Referenced by: '<S86>/Saturation'
+  //  Referenced by: '<S87>/Saturation'
 
   -10.0F,
 
   // Computed Parameter: Gain_Gain_i
-  //  Referenced by: '<S95>/Gain'
+  //  Referenced by: '<S96>/Gain'
 
   50.0F,
 
   // Computed Parameter: Gain1_Gain_g
-  //  Referenced by: '<S95>/Gain1'
+  //  Referenced by: '<S96>/Gain1'
 
   0.00092592591F,
 
   // Computed Parameter: Saturation_UpperSat_n
-  //  Referenced by: '<S97>/Saturation'
+  //  Referenced by: '<S98>/Saturation'
 
   10.0F,
 
   // Computed Parameter: Saturation_LowerSat_m
-  //  Referenced by: '<S97>/Saturation'
+  //  Referenced by: '<S98>/Saturation'
 
   -10.0F,
 
   // Computed Parameter: Gain_Gain_n
-  //  Referenced by: '<S106>/Gain'
+  //  Referenced by: '<S107>/Gain'
 
   50.0F,
 
   // Computed Parameter: Gain1_Gain_e
-  //  Referenced by: '<S106>/Gain1'
+  //  Referenced by: '<S107>/Gain1'
 
   0.00092592591F,
 
   // Computed Parameter: Saturation_UpperSat_o
-  //  Referenced by: '<S108>/Saturation'
+  //  Referenced by: '<S109>/Saturation'
 
   10.0F,
 
   // Computed Parameter: Saturation_LowerSat_ny
-  //  Referenced by: '<S108>/Saturation'
+  //  Referenced by: '<S109>/Saturation'
 
   -10.0F,
 
@@ -424,6 +444,11 @@ SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
 
   // Computed Parameter: ready_Y0
   //  Referenced by: '<S1>/ready'
+
+  false,
+
+  // Expression: false
+  //  Referenced by: '<S1>/Ready_z1'
 
   false
 };
