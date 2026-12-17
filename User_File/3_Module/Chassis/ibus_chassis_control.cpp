@@ -26,7 +26,7 @@ bool Fresh(const Feedback &feedback, unsigned index, uint32_t now)
 }
 }
 
-void LimitTwist(float twist[3], unsigned gear)
+void LimitCommand(float twist[3], unsigned gear)
 {
     if (gear > 2) gear = 2;
     const float translation = std::sqrt(twist[0] * twist[0] + twist[1] * twist[1]);
@@ -38,7 +38,11 @@ void LimitTwist(float twist[3], unsigned gear)
     }
     if (twist[2] > kYawLimits[gear]) twist[2] = kYawLimits[gear];
     if (twist[2] < -kYawLimits[gear]) twist[2] = -kYawLimits[gear];
+}
 
+void LimitTwist(float twist[3], unsigned gear)
+{
+    LimitCommand(twist, gear);
     // For the square geometry, the fastest wheel combines both absolute
     // translation components with |yaw| * 0.34. This is the exact maximum over
     // all four wheel vectors, including simultaneous diagonal and yaw commands.
@@ -65,8 +69,13 @@ RemoteCommand DecodeRemote(const ibus::Snapshot &remote)
         if (remote.channels[index] < 900 || remote.channels[index] > 2100) return command;
     }
     const bool off = Near(remote.channels[6], 1000, 100);
+    const bool middle = Near(remote.channels[6], 1500, 100);
     const bool on = Near(remote.channels[6], 2000, 100);
-    if (!off && !on) return command;
+    if (!off && !middle && !on) return command;
+    const bool field_off = Near(remote.channels[kFieldSwitchChannel], 1000, 100);
+    const bool field_middle = Near(remote.channels[kFieldSwitchChannel], 1500, 100);
+    const bool field_on = Near(remote.channels[kFieldSwitchChannel], 2000, 100);
+    if (!field_off && !field_middle && !field_on) return command;
     if (Near(remote.channels[8], 1000, 100)) command.gear = 0;
     else if (Near(remote.channels[8], 1500, 100)) command.gear = 1;
     else if (Near(remote.channels[8], 2000, 100)) command.gear = 2;
@@ -75,10 +84,13 @@ RemoteCommand DecodeRemote(const ibus::Snapshot &remote)
     command.twist[0] = Stick(remote.channels[1]) * kLinearLimits[command.gear];
     command.twist[1] = -Stick(remote.channels[0]) * kLinearLimits[command.gear];
     command.twist[2] = -Stick(remote.channels[3]) * kYawLimits[command.gear];
-    LimitTwist(command.twist, command.gear);
+    LimitCommand(command.twist, command.gear);
     command.neutral = command.twist[0] == 0.0f && command.twist[1] == 0.0f && command.twist[2] == 0.0f;
     command.valid = true;
     command.switch_on = on;
+    command.switch_off = off;
+    command.field_requested = field_on;
+    command.field_switch_middle = field_middle;
     return command;
 }
 
@@ -103,10 +115,16 @@ void IbusChassisControl::Update(const ibus::Snapshot &remote, const Feedback &fe
         Stop(StopReason::InvalidChannels);
         return;
     }
+    // Only complete valid frames can change the remembered SWD endpoint.
+    // Keep requests through the middle position and across enable/fault resets.
+    if (!command_.field_switch_middle) field_requested_ = command_.field_requested;
+    command_.field_requested = field_requested_;
     if (!command_.switch_on)
     {
         if (state_ != State::Disabled) Stop(StopReason::SwitchOff);
-        saw_off_ = true;
+        // Middle disables immediately, but cannot rearm after startup or a stop.
+        // An existing OFF permission survives the normal OFF -> middle -> ON path.
+        if (command_.switch_off) saw_off_ = true;
     }
 
     if (!command_.neutral) neutral_timing_ = false;

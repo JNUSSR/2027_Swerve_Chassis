@@ -14,7 +14,10 @@ constexpr float kYawLimits[3] = {1.0f, 2.0f, 3.0f}; // rad/s
 constexpr float kWheelRadius = 0.05f;
 constexpr float kWheelOffset = 0.34f; // absolute wheel x and y coordinates, m
 constexpr float kDriveMotorOmegaLimit = 800.0f;
+constexpr unsigned kFieldSwitchChannel = 9; // SWD, CH10 (one-based).
 
+// Rotation-invariant command limits, valid for either command frame.
+void LimitCommand(float twist[3], unsigned gear);
 // Cap translation magnitude and yaw, then scale the entire twist together to
 // keep all four motor shaft speed targets within the model's 800 rad/s limit.
 void LimitTwist(float twist[3], unsigned gear);
@@ -41,7 +44,10 @@ struct RemoteCommand
 {
     bool valid = false;
     bool switch_on = false;
+    bool switch_off = false; // Only the OFF endpoint grants enable permission.
     bool neutral = false;
+    bool field_requested = false;
+    bool field_switch_middle = false; // Update() retains the last endpoint request.
     uint8_t gear = 0;
     float twist[3]{}; // forward, left, counterclockwise
 };
@@ -65,6 +71,7 @@ private:
     State state_ = State::Disabled;
     StopReason reason_ = StopReason::Startup;
     RemoteCommand command_{};
+    bool field_requested_ = false; // Deterministic body-frame default at startup.
     bool saw_off_ = false;
     bool neutral_timing_ = false;
     uint32_t neutral_since_ = 0;
