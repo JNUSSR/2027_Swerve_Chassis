@@ -184,6 +184,7 @@ void ControlCycle()
     const Struct_BMI088_Attitude attitude = BSP_BMI088.Get_Attitude();
     chassis::SwerveRuntime::Input input{};
     input.Chassis_Input_Bus_enable = state == chassis::State::Controlling;
+    input.Chassis_Input_Bus_field_requested = control.GetCommand().field_requested;
     input.Chassis_Input_Bus_yaw = attitude.euler.yaw;
     input.Chassis_Input_Bus_gyro_z = attitude.gyro.z - attitude.gyro_bias.z;
     if (state == chassis::State::Controlling)

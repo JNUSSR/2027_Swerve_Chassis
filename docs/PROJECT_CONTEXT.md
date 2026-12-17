@@ -11,8 +11,8 @@
 | :--- | :--- |
 | **仓库路径 / 远程** | `E:\JNU_SSR\2027_Swerve_Chassis` / `https://github.com/JNUSSR/2027_Swerve_Chassis.git` |
 | **硬件平台** | DM02 开发板（STM32H723，1 MB Flash，128 KB DTCM + 320 KB RAM_D1 + 32 KB RAM_D2 + 16 KB RAM_D3 + 64 KB ITCM） |
-| **当前归档里程碑** | **Stage 2.7 已实车验证通过并合入 `main`**（基于 Stage 2 Tag `v0.2.0-stage2-xcp` 演进，经 `feat/modular-swerve-model` → `feat/steering-angle-selection` → `feat/friction-circle-shaper` 合并） |
-| **Simulink 模型快照** | `SwerveControl` **v1.33**（规范化 Mask 参数面板版，MATLAB R2024b Embedded Coder，配套 `SwerveControl_Data.sldd` 共享字典；含 `Twist_Planner` 世界系共享摩擦圆 `AccelerationLimit = 2.1 m/s²`、底层保护斜坡 `2000 rad/s²`、限速轨迹角选支、原始电机坐标 `±11.0 rad` 软限位） |
+| **当前归档里程碑** | **Stage 2.8 已实车验证通过并合入 `main`**（基于 Stage 2 Tag `v0.2.0-stage2-xcp` 演进，经 `feat/modular-swerve-model` → `feat/steering-angle-selection` → `feat/friction-circle-shaper` → `feat/headless-world-control` 合并） |
+| **Simulink 模型快照** | `SwerveControl` **v1.39**（规范化 Mask 参数面板版，MATLAB R2024b Embedded Coder，配套 `SwerveControl_Data.sldd` 共享字典；含 `Command_Frame` 世界系无头控制与停稳防热切切换、`TranslationLeadTime = 0.02 s`、`Twist_Planner` 世界系共享摩擦圆 `AccelerationLimit = 2.1 m/s²`、底层保护斜坡 `2000 rad/s²`、限速轨迹角选支、原始电机坐标 `±11.0 rad` 软限位） |
 | **主机单元测试** | **9 / 9 通过**（CTest，MinGW GCC + Ninja，离线独立于外部 Simulink 目录） |
 | **本地外部目录（本机参考）** | MATLAB：`E:/MATLAB R2024b`；主模型：`E:/JNU_SSR/USB2CAN/examples/Modular/SwerveControl.slx`（+ `SwerveControl_Data.sldd`）；Simulink 代码生成：`E:/JNU_SSR/SimulinkEmbeddedCoder/SwerveControl_ert_rtw`（仅写在本地 `CMakeUserPresets.json`） |
 
@@ -25,6 +25,7 @@
 | **Stage 2.5** (`feat/modular-swerve-model` → `main`) | 2026-12 | 接入规范化 `SwerveControl` **v1.26**（`2_Swerve_Kinematics` 封装为三页 Mask 参数面板 + 内嵌 MATLAB Function，零外部 `.m` 依赖；总线迁入 `SwerveControl_Data.sldd`；速度斜坡改为统一 `800 rad/s²`；14 个 Mask 参数进入 `SwerveControl_P`）。手写固件与测试零改动，关键编译与主机 9/9 单测通过。 | **已上车实测可用并合入 `main`** |
 | **Stage 2.6** (`feat/steering-angle-selection` → `main`) | 2026-12 | 升级至 `SwerveControl` **v1.27**：① 转向选支参考由实测角改为限速轨迹角（`offset - position`），实测角继续用于驱动余弦补偿；② 原始电机坐标软件限位由 `±2π` 放宽至 `±11.0 rad`（直接计入零偏、距 `±12.5 rad` 留 `1.5 rad` 余量），候选分支扩至 11 个；③ 补齐模型 `TLCOptions = '-aExtModeXCPClassicInterface=0'` 并解除旧预览字典引用。定向仿真、关键固件构建与主机 9/9 单测通过。 | **已上车实测改善并合入 `main`** |
 | **Stage 2.7** (`feat/friction-circle-shaper` → `main`) | 2026-12 | 升级至 `SwerveControl` **v1.33**：① 在航向控制后、运动学前新增独立 Mask 子系统 `Twist_Planner`（单 MATLAB Function + `persistent` 世界系速度状态，四轮最大加速度同比例缩比，实车定稿 `AccelerationLimit = 2.1 m/s²` 进入 `SwerveControl_P.Twist_Planner_AccelerationLimit`）；② 航向纠偏后增加轮速可行域检查，打通 `ready` 归零清零/同步锁 `yaw` 与松旋转杆稳定判停（替代旧 600 ms 提前超时）；③ 几何/轮径/减速比/轮速上限抽入 `.sldd` 共享参数对象，底层保护斜坡调宽至 `2000 rad/s²`。定向仿真、关键固件构建与主机 9/9 单测通过。 | **已上车实测验证通过并合入 `main`** |
+| **Stage 2.8** (`feat/headless-world-control` → `main`) | 2026-12-17 | 升级至 `SwerveControl` **v1.39**：① 在航向控制前新增独立 Mask 子系统 `Command_Frame`，仅扩展输入 `field_requested`，实现策略 2 停稳切换（100 ms 窗口，双向禁热切）、相对世界系平动投影、`SWD=ON` 启动零指令门控、断使能重使能重置正前方与切换当拍重锁航向，实车定稿小陀螺平动超前补偿 `TranslationLeadTime = 0.02 s`；② 固件接入 `SWD`（CH10，`channels[9]`），遥控限幅拆分为旋转不变的 `LimitCommand`，并修复 `SWA`/`SWD` 物理拨杆中途 `1500±100` 误触发 `InvalidChannels` 问题（`SWA` 中间态立即断使能且不授 `SawOff`，`SWD` 中间态保持最近有效端点）。整模仿真、主机 9/9、四套固件及两套传输编译检查通过，验证记录见 `docs/HEADLESS_VALIDATION.md`。 | **已上车实测验证通过并合入 `main`** |
 | **Stage 3**（规划中） | TBD | 航向保持/闭环精细调参、上位机导航指令接入（MAVLink / 串口通信）、底盘与上层机构联动等。 | 待启动 |
 
 ---
@@ -110,7 +111,8 @@
 - **三档速度限制**：
   - 线速度幅值：`{0.6, 1.2, 2.0} m/s`；
   - 角速度幅值：`{1.0, 2.0, 3.0} rad/s`。
-- **关键通道**：CH0 横移、CH1 前进、CH3 旋转、CH6 (`SWA`) 使能开关（`1000=OFF / 2000=ON`）、CH8 档位（`1000/1500/2000`）。
+- **关键通道** 使用零起始索引，CH0 横移、CH1 前进、CH3 旋转、CH6 (`SWA`) 使能开关、CH8 档位（`1000/1500/2000`）。SWA 的 `1000 ±100` 为 OFF，`2000 ±100` 为 ON，`1500 ±100` 为合法禁用中间态。
+- **无头请求（当前功能分支）** 使用 SWD / CH10，即零起始 `channels[9]`，集中定义为 `kFieldSwitchChannel`，用户已实车确认。`1000 ±100` 为有头请求，`2000 ±100` 为无头请求，`1500 ±100` 保持最近完整有效遥控帧中的端点请求，控制器新建时默认有头。中间态保持的是请求，已有等待可以在满足模型停稳条件后完成，返回原端点才会取消等待。禁用或故障不会抹除遥控端点记忆，模型的参考角与激活模式仍按原有断使能语义复位。SWA/SWD 的三档容差之外，包括档位间隙与越界值，仍触发 `InvalidChannels` 并消费重新使能许可。遥控解码使用 `LimitCommand` 限制平动圆与角速度，坐标变换及航向修正后的四轮可行域交由模型把关。`LimitTwist` 保留供明确的车体系调用者使用。
 
 ### 4.2 状态机与故障锁存
 
@@ -118,6 +120,7 @@
 
 - **安全前提**：
   - 上电先要求观测到有效 `OFF`（`SawOff = true`），且摇杆连续归中 `>= 200 ms` 才允许由 `OFF → ON` 进入 `Acquiring`；
+  - SWA 中间态与 OFF 都会立即中断 `Acquiring` 或 `Controlling`，停止原因沿用 `SwitchOff`。只有真实 OFF 端点能授予 `SawOff`。从 OFF 拨向 ON 时经过中间态会保留已授予的许可，原有归中计时不变。运行中退至中间态会消费本次使能许可，之后必须先回真实 OFF 才能重新使能。中间态不会清除已锁存的故障；
   - `Acquiring` 先下发零增益 MIT 指令（`kp=kd=0`）并等待 5 ms，再对未就绪/失能的达妙电机发 `Enter`，收到新帧且 8 电机均在线（超时阈值 `200 ms`）且无故障后进入 `Controlling`；
   - 任意故障（`RemoteOffline`、`InvalidChannels`、`MotorOffline`、`DmFault`、`DmDisabled`、`AcquisitionTimeout`、`TimingOverrun`、`EmergencyStop`、`InvalidModelOutput`、`CanTxFault`）均立即退回 `Disabled` 并消费使能许可。
 
@@ -139,6 +142,7 @@
 - **顶层模型对象**：`SwerveController SwerveControl_Obj;`（定义于 `ibus_chassis_task.cpp` 顶层，外部链接，供 XCP 符号表解析）。
 - **输入总线 `ExtU_SwerveControl_T`**（每 1 ms 持续步进）：
   - `bool Chassis_Input_Bus_enable`：`state == State::Controlling`（禁用时置 `false`，仍持续 `Step()` 以保持 XCP 仿真时钟和 IMU 波形观测不断流）
+  - `bool Chassis_Input_Bus_field_requested`：无头模式请求（SWD / CH10，默认 `false`），实际切换由模型内停稳判据决定；`twist` 平动按已激活模式解释，旋转分量始终为逆时针角速度。输出 Bus 与 `g_chassis_debug` 保持原样。
   - `float Chassis_Input_Bus_yaw`：`attitude.euler.yaw`（单位 rad，范围 `[-π, π]`）
   - `float Chassis_Input_Bus_gyro_z`：`attitude.gyro.z - attitude.gyro_bias.z`（已去零偏，单位 rad/s）
   - `float Chassis_Input_Bus_twist[3]`：`[vx, vy, wz]`（仅 `Controlling` 时传入遥控值，否则为 0）
@@ -155,6 +159,9 @@
 2. **Enabled Subsystem 复位语义**：Enable 端口设 `States when enabling = reset`；全部 6 个 Outport 设 `Output when disabled = reset` 且初始输出为 `0` / `false`，确保断使能再重使能与全新实例逐拍一致。
 3. **禁止上电等待主机**：即使 Simulink 侧勾选了等待启动，本仓库同步脚本也会强制把 `ON_TARGET_WAIT_FOR_START` 覆盖为 `0`。
 4. **模型结构与数据字典（v1.33）**：总线定义及共享几何/轮径/减速比/轮速上限由配套 `SwerveControl_Data.sldd` 统一管理（迁移模型须同步携带；后续修改机械参数请改共享字典对象并保留 Mask 中的符号引用）；`Twist_Planner`（位于航向控制之后、运动学之前）为单 MATLAB Function + `persistent` 世界系速度状态的共享摩擦圆规划器，Mask 开放 `AccelerationLimit = 2.1 m/s²`（进入 `SwerveControl_P.Twist_Planner_AccelerationLimit`）；`2_Swerve_Kinematics` 保留三页 Mask 面板、底层 `2000 rad/s²` 保护性斜坡、限速轨迹角选支（`offset - position`）与内部安全常量 `±11.0 rad`（原始电机坐标，距 `±12.5 rad` 留 `1.5 rad` 余量），实测角继续用于驱动余弦补偿。
+5. **无头控制（v1.39）**：`Command_Frame` 位于航向控制之前，使用独立 MATLAB Function 和 `persistent` 保存激活模式、启动等待、参考角及连续停稳计数。切入无头时锁存当前 `yaw_ref`，变换角为 `yaw - yaw_ref + gyro_z * TranslationLeadTime`。Mask 参数 `TranslationLeadTime` 实车定稿为 **`0.02 s`**（20 ms），生成 `SwerveControl_P.Command_Frame_TranslationLeadTime`，只影响平动。`Twist_Planner` 始终使用原始 yaw。
+6. **禁止行驶中热切换** 请求与激活模式不同时继续执行原模式，拨回原档立即取消等待。仅在延迟 `Ready_z1` 有效、摇杆三轴为零、规划平动不超过 `0.02 m/s`、规划转动不超过 `0.02 rad/s`、四轮轮缘反馈均不超过 `0.05 m/s`、陀螺绝对值不超过 `0.08 rad/s`，且相对窗口起点的包角偏差不超过 `0.02 rad` 连续 100 拍后切换。切换当拍重锁航向保持目标。无头启动在归零和停稳激活前输出零运动指令，有头启动保持原行为。断使能后随 Enabled Subsystem 复位参考角及模式状态。
+7. **生成标识符长度** v1.38 将 `MaxIdLength` 从 31 调整为 63，保留完整 `Chassis_Input_Bus_field_requested` 和 `Command_Frame_TranslationLeadTime` 名称。2026-12-17 按用户要求将源模型保存为 **v1.39**，清除 `Command_Frame` 与 `Twist_Planner` 的自定义 Mask 图标文字，使输入输出端口标签与 `1_Heading_Control` 一致显示；关闭这两个模块的输出信号记录及 `Command_Frame` 内部 `field_active`、`field_pending`、`field_yaw_ref` 记录，保留其他模块原有记录。算法、端口、连线和块位置不变，模型更新与连线检查通过。开始开关中间态修复时，仓库已存在生成时间为 `2026-12-17 11:39:56` 的 v1.39 快照。本轮未编辑模型、字典或生成代码，构建前后 SHA-256 核对一致，下文为本轮使用该快照的实测内存数据。
 
 ### 5.3 编译期自动同步工作流（`cmake/sync_simulink_codegen.cmake`）
 
@@ -183,14 +190,14 @@
   - 固件侧 `XCP_PRINTF` 置为空操作避免打印阻塞；互斥锁映射到带优先级继承的 `osMutexPrioInherit`；
   - USART10 使用无锁单生产者/单消费者环形队列 `XcpByteQueue`（RX 4 KB + TX 4 KB）配合 256 B DMA 块发送。
 
-### 6.2 内存分区布局（v1.33 `Release-XCP` 实测数据）
+### 6.2 内存分区布局（v1.39 `Release-XCP` 实测数据）
 
 | 内存区域 | 地址与总容量 | 放置内容 | `Release-XCP` 实测占用 | 备注 |
 | :--- | :--- | :--- | :--- | :--- |
-| **`DTCMRAM`** | `0x20000000` (128 KB) | `.data`、`.bss`、`SwerveControl_Obj`、`SwerveControl_P` (496 B)、FreeRTOS `ucHeap` (15 KB)、`vqfTaskStack` (8 KB)、预留 `_Min_Heap_Size` (16 KB) + `_Min_Stack_Size` (32 KB) | **92,080 / 131,072 B (70.25%)** | 较 v1.27 仅 +48 B，含 48 KB 预留堆+栈，尚有 ~39 KB 纯余量 |
-| **`RAM_D1`** | `0x24000000` (320 KB) | `.ram_d1_bss (NOLOAD)`：`xcpMemReservedPoolsChunk`、`xcpMemMainChunk`、`rxQueue` (4104 B)、`txQueue` (4104 B) | **23,480 / 327,680 B (7.17%)** | 与 v1.27 一致，余量 ~304 KB |
+| **`DTCMRAM`** | `0x20000000` (128 KB) | `.data`、`.bss`、`SwerveControl_Obj` (760 B)、`SwerveControl_P` (504 B)、FreeRTOS `ucHeap` (15 KB)、`vqfTaskStack` (8 KB)、预留 `_Min_Heap_Size` (16 KB) + `_Min_Stack_Size` (32 KB) | **92,128 / 131,072 B (70.29%)** | 含 48 KB 预留堆栈 |
+| **`RAM_D1`** | `0x24000000` (320 KB) | `.ram_d1_bss (NOLOAD)`，XCP 两块池及 UART10 的 `rxQueue` / `txQueue` | **25,072 / 327,680 B (7.65%)** | `.ram_d1_bss` 为 `NOBITS`，大小 `0x61f0` |
 | **`RAM_D2`** | `0x30000000` (32 KB) | `.ram_d2 (NOLOAD)`：`UART*_Manage_Object`、`SPI*_Manage_Object`、`txDmaBuffer` | **17,088 / 32,768 B (52.15%)** | 外设 DMA 缓冲专用（不变） |
-| **`FLASH`** | `0x08000000` (1024 KB) | 代码与常量（含 XCP 运行时与模型） | **135,896 B (12.96%)** | 较 v1.27 增加 1,064 B，充裕 |
+| **`FLASH`** | `0x08000000` (1024 KB) | 代码与常量（含 XCP 运行时与模型） | **137,080 B (13.07%)** | 2026-12-17 修复构建实测 |
 
 **关键实现细节（不可误改）**：
 1. `xcp_platform_custom.h` 与 `xcp_rtiostream_uart10.cpp` 在 `#if defined(__arm__) && !defined(XCP_PLATFORM_HOST_TEST)` 下将段名设为 **`.bss.ram_d1_bss`**（让 GCC 在 `.obj` 级别即输出 `NOBITS`，无 `PROGBITS` 冲突）；
@@ -224,6 +231,10 @@ ctest --test-dir build/host-tests --output-on-failure
 ```
 
 当前 9 项测试：`communication_tests`、`chassis_tests`（含阶段一安全/125 组合速度/故障锁存 + 脏实例复位等价性 + v1.20 航向修正可观测性）、`xcp_byte_queue_tests`、`xcp_platform_tests`、`vqf_tests`、`bmi088_spsc_queue_tests`、`spi_chain_tests`、`xcp_uart_transport_tests`、`xcp_event_gate_tests`。
+
+无头分支扩充 `chassis_tests` 覆盖 SWD 合法边界、非法值故障锁存、旋转不变限幅、生成代码各角度与多圈投影、无头启动零指令等待和断使能复位等价。`Tests/Model/verify_headless_model.m` 通过原生 MATLAB MCP 运行整模仿真，覆盖双向等待与取消、停稳条件、航向重锁、连续多圈旋转、非零超前补偿、轮速上限和规划加速度，并与修改前模型进行有头模式逐拍输出比较。该 MATLAB 验证需要本机外部模型和保存前备份，主机 CTest 仍完全离线。
+
+开关中间态修复新增两路通道全部 `uint16_t` 取值的分类回归，以及 SWA 中间态上电、OFF 经中间态至 ON、握手/运行中退至中间态、故障许可与归中计时测试。SWD 测试覆盖上电默认、双向保持、长时间停留、无效帧不得污染端点记忆、禁用/故障后保持及中间态不能屏蔽电机故障。另将经过中间态的遥控请求接入现有生成控制器，与直接端点请求进行全部输出逐拍比较，覆盖双向等待、取消与停稳窗口。CTest 9/9，Debug、Release、Debug-XCP、Release-XCP 与 Debug/Release 的 `xcp_transport_compile_check` 全部通过。本轮未重新执行 MATLAB 仿真，修复版待实车复测。
 
 ### 7.3 ELF 内存与启动快速审计命令
 
