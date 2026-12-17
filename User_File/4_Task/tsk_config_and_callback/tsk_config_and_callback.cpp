@@ -17,6 +17,7 @@
 #include "1_Middleware/Driver/ADC/drv_adc.h"
 #include "1_Middleware/Driver/SPI/drv_spi.h"
 #include "2_Device/BSP/Power/bsp_power.h"
+#include "2_Device/BSP/Buzzer/bsp_buzzer.h"
 #include "2_Device/BSP/BMI088/bsp_bmi088.h"
 #include "4_Task/ChassisTask/ChassisTask.h"
 #include "1_Middleware/Driver/WDG/drv_wdg.h"
@@ -92,6 +93,8 @@ void Task_Init()
     HAL_TIM_Base_Start_IT(&htim5);
 
     CAN_Init(&hfdcan2, CAN2_Global_Call_Back);
+    BSP_Buzzer.Init(4000.0f, 0.0f);
+    BSP_Buzzer.Silence();
 
     // 电源相关ADC
     ADC_Init(&hadc1, 1);

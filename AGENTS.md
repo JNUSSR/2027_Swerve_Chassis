@@ -10,12 +10,12 @@
 
 - **项目**：暨南大学 SSR 战队 ROBOCON 2027 舵轮底盘（DM02 开发板，STM32H723，1 MB Flash / 560 KB RAM）。
 - **工具链**：STM32CubeMX + CMake (>= 3.22) + Ninja + `arm-none-eabi-gcc/g++` + FreeRTOS + 主机 CTest（MinGW/Clang）。
-- **当前已实车验收基线**：**阶段二（Stage 2）已实车跑通并存档**
-  - 4 舵轮底盘 1 kHz 闭环控制（M3508/C620 + 达妙 MIT 转向电机，FDCAN2）+ iBUS 遥控（UART7）；
+- **当前已实车验收基线**：**`V2_Final`（阶段二最终稳定版）已实车跑通并存档**
+  - 4 舵轮底盘 1 kHz 闭环控制（M3508/C620 + 达妙 MIT 转向电机，FDCAN2）+ iBUS 遥控（UART7）+ 板载无源蜂鸣器声音反馈（TIM12 CH2，归零就绪 `C6-E6-G6-C7` 上升琶音 + 非正常故障 `E7` 5 秒周期告警）；
   - 板载 BMI088 + 6 轴 VQF 姿态解算（SPI2 链式 DMA + EXTI15_10），提供 `BSP_BMI088.Get_Attitude()`；
   - Simulink Embedded Coder `SwerveControl`（当前已合入 `main` 基线 **v1.39**：规范化 Mask 参数面板版，含 `Command_Frame` 世界系无头控制与停稳防热切切换、`TranslationLeadTime = 0.02 s` 小陀螺平动超前补偿、`Twist_Planner` 世界系共享摩擦圆规划器 `2.1 m/s²`、限速轨迹角选支、原始电机坐标 `±11.0 rad` 安全软限位、底层 `2000 rad/s²` 保护斜坡、`.sldd` 共享参数字典、航向保持/PID，以及 `SWA`/`SWD` 中间态 `1500±100` 安全解码，已实车验证通过）+ XCP External Mode（USART10，921600 8N1，500 Hz 2 分频采样）；
   - CMake 配置期自动同步 Simulink 生成代码与 `SwerveControl.mk` XCP 宏；
-  - XCP 大块内存池与 UART10 软队列已迁入 `RAM_D1`（320 KB），`DTCMRAM` 占用回落至 ~70.2%。
+  - XCP 大块内存池与 UART10 软队列已迁入 `RAM_D1`（320 KB），`DTCMRAM` 占用 ~70.3%，主机 CTest 10/10 全通过。
 
 ---
 

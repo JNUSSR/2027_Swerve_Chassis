@@ -168,15 +168,17 @@ public:
 
     inline void Set_Loudness(const float &__Loudness);
 
-    inline void Set_Sound(const float &__Frequency, const float &__Loudness);
+    void Set_Sound(const float &__Frequency, const float &__Loudness);
+
+    void Silence();
 
 protected:
     // 初始化相关常量
 
     // 绑定的定时器
-    TIM_HandleTypeDef *htim;
+    TIM_HandleTypeDef *htim = nullptr;
     // 绑定的定时器通道
-    uint32_t TIM_Channel;
+    uint32_t TIM_Channel = 0U;
 
     // 常量
 
@@ -211,18 +213,20 @@ inline void Class_Buzzer::Set_Frequency(const float &__Frequency)
 {
     Frequency = Basic_Math_Constrain(__Frequency, 0.0f, 20000.0f);
 
-    float arr;
+    if (htim == nullptr) return;
     if (Frequency == 0.0f)
     {
-        arr = 0.0f;
+        __HAL_TIM_SetCompare(htim, TIM_Channel, 0U);
+        return;
     }
-    else
-    {
-        arr = 1000000.0f / Frequency;
-    }
-    __HAL_TIM_SetAutoreload(htim, arr);
 
-    float ccr = arr * Loudness * 0.5f;
+    uint32_t arr = static_cast<uint32_t>(1000000.0f / Frequency + 0.5f);
+    if (arr == 0U) arr = 1U;
+    if (arr > 0xFFFFU) arr = 0xFFFFU;
+    __HAL_TIM_SetAutoreload(htim, arr);
+    if (__HAL_TIM_GET_COUNTER(htim) >= arr) __HAL_TIM_SET_COUNTER(htim, 0U);
+
+    const uint32_t ccr = static_cast<uint32_t>(arr * Loudness * 0.5f);
     __HAL_TIM_SetCompare(htim, TIM_Channel, ccr);
 }
 
@@ -235,20 +239,21 @@ inline void Class_Buzzer::Set_Loudness(const float &__Loudness)
 {
     Loudness = Basic_Math_Constrain(__Loudness, 0.0f, 1.0f);
 
-    float arr;
+    if (htim == nullptr) return;
     if (Frequency == 0.0f)
     {
-        arr = 0.0f;
+        __HAL_TIM_SetCompare(htim, TIM_Channel, 0U);
+        return;
     }
-    else
-    {
-        arr = 1000000.0f / Frequency;
-    }
-    __HAL_TIM_SetAutoreload(htim, arr);
 
-    float ccr = arr * Loudness * 0.5f;
+    uint32_t arr = static_cast<uint32_t>(1000000.0f / Frequency + 0.5f);
+    if (arr == 0U) arr = 1U;
+    if (arr > 0xFFFFU) arr = 0xFFFFU;
+    __HAL_TIM_SetAutoreload(htim, arr);
+    if (__HAL_TIM_GET_COUNTER(htim) >= arr) __HAL_TIM_SET_COUNTER(htim, 0U);
+
+    const uint32_t ccr = static_cast<uint32_t>(arr * Loudness * 0.5f);
     __HAL_TIM_SetCompare(htim, TIM_Channel, ccr);
-    Loudness = Basic_Math_Constrain(__Loudness, 0.0f, 1.0f);
 }
 
 /**
@@ -257,26 +262,6 @@ inline void Class_Buzzer::Set_Loudness(const float &__Loudness)
  * @param Frequency 蜂鸣器频率, 单位Hz
  * @param Loudness 蜂鸣器响度, 0-1
  */
-void Class_Buzzer::Set_Sound(const float &__Frequency, const float &__Loudness)
-{
-    Frequency = Basic_Math_Constrain(__Frequency, 0.0f, 20000.0f);
-    Loudness = Basic_Math_Constrain(__Loudness, 0.0f, 1.0f);
-
-    float arr;
-    if (Frequency == 0.0f)
-    {
-        arr = 0.0f;
-    }
-    else
-    {
-        arr = 1000000.0f / Frequency;
-    }
-    __HAL_TIM_SetAutoreload(htim, arr);
-
-    float ccr = arr * Loudness * 0.5f;
-    __HAL_TIM_SetCompare(htim, TIM_Channel, ccr);
-}
-
 #endif
 
 /************************ COPYRIGHT(C) USTC-ROBOWALKER **************************/
