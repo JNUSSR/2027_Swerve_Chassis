@@ -173,13 +173,48 @@ void Class_Buzzer::Init(const float &__Frequency, const float &__Loudness)
     Frequency = Basic_Math_Constrain(__Frequency, 0.0f, 20000.0f);
     Loudness = Basic_Math_Constrain(__Loudness, 0.0f, 1.0f);
 
-    float arr = 1000000.0f / Frequency;
+    if (Frequency == 0.0f)
+    {
+        Frequency = 4000.0f;
+    }
+    uint32_t arr = static_cast<uint32_t>(1000000.0f / Frequency + 0.5f);
+    if (arr == 0U) arr = 1U;
+    if (arr > 0xFFFFU) arr = 0xFFFFU;
     __HAL_TIM_SetAutoreload(htim, arr);
+    __HAL_TIM_SET_COUNTER(htim, 0U);
 
-    float ccr = arr * Loudness * 0.5f;
+    const uint32_t ccr = static_cast<uint32_t>(arr * Loudness * 0.5f);
     __HAL_TIM_SetCompare(htim, TIM_Channel, ccr);
 
     HAL_TIM_PWM_Start(htim, TIM_Channel);
+}
+
+void Class_Buzzer::Set_Sound(const float &__Frequency, const float &__Loudness)
+{
+    Frequency = Basic_Math_Constrain(__Frequency, 0.0f, 20000.0f);
+    Loudness = Basic_Math_Constrain(__Loudness, 0.0f, 1.0f);
+
+    if (htim == nullptr) return;
+    if (Frequency == 0.0f)
+    {
+        Silence();
+        return;
+    }
+
+    uint32_t arr = static_cast<uint32_t>(1000000.0f / Frequency + 0.5f);
+    if (arr == 0U) arr = 1U;
+    if (arr > 0xFFFFU) arr = 0xFFFFU;
+    __HAL_TIM_SetAutoreload(htim, arr);
+    __HAL_TIM_SET_COUNTER(htim, 0U);
+
+    const uint32_t ccr = static_cast<uint32_t>(arr * Loudness * 0.5f);
+    __HAL_TIM_SetCompare(htim, TIM_Channel, ccr);
+}
+
+void Class_Buzzer::Silence()
+{
+    if (htim != nullptr)
+        __HAL_TIM_SetCompare(htim, TIM_Channel, 0U);
 }
 
 /************************ COPYRIGHT(C) USTC-ROBOWALKER **************************/

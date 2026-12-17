@@ -46,6 +46,21 @@ endif()
 add_test(NAME chassis_tests COMMAND chassis_tests)
 set_tests_properties(chassis_tests PROPERTIES TIMEOUT 15)
 
+add_executable(buzzer_alert_tests
+    buzzer_alert_tests.cpp
+    ${REPO_ROOT}/User_File/3_Module/Buzzer/buzzer_alert_controller.cpp
+    ${REPO_ROOT}/User_File/3_Module/Chassis/ibus_chassis_control.cpp
+)
+target_include_directories(buzzer_alert_tests PRIVATE ${REPO_ROOT}/User_File)
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(buzzer_alert_tests PRIVATE -Wall -Wextra -UNDEBUG)
+endif()
+if(MINGW)
+    target_link_options(buzzer_alert_tests PRIVATE -static)
+endif()
+add_test(NAME buzzer_alert_tests COMMAND buzzer_alert_tests)
+set_tests_properties(buzzer_alert_tests PROPERTIES TIMEOUT 15)
+
 add_executable(xcp_byte_queue_tests xcp_byte_queue_tests.cpp)
 target_include_directories(xcp_byte_queue_tests PRIVATE ${REPO_ROOT}/User_File)
 if(MINGW)

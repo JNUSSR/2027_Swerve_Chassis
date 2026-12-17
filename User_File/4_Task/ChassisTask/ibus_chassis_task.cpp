@@ -2,9 +2,11 @@
 #include "cmsis_os2.h"
 #include "main.h"
 #include "2_Device/Remote/IBus/ibus_uart.h"
+#include "2_Device/BSP/Buzzer/bsp_buzzer.h"
 #include "2_Device/BSP/BMI088/bsp_bmi088.h"
 #include "2_Device/Motor/Motor_DJI/dvc_motor_dji.h"
 #include "2_Device/Motor/Motor_DM/dvc_motor_dm.h"
+#include "3_Module/Buzzer/buzzer_alert_controller.h"
 #include "3_Module/Chassis/ibus_chassis_control.h"
 #include "3_Module/Chassis/swerve_runtime.h"
 #if defined(ENABLE_XCP) && ENABLE_XCP
@@ -51,6 +53,8 @@ bool have_cycle = false;
 uint32_t previous_sequence = 0;
 uint32_t send_phase = 0;
 chassis::State previous_state = chassis::State::Disabled;
+buzzer::AlertController buzzer_alert;
+buzzer::Tone buzzer_tone = buzzer::Tone::Silent;
 bool sent_exit = false;
 uint32_t last_exit = 0;
 bool prepared_dm = false;
@@ -68,6 +72,34 @@ uint32_t ElapsedMicroseconds(uint32_t start, uint32_t end)
 void UpdateMaximum(volatile uint32_t &destination, uint32_t value)
 {
     if (value > destination) destination = value;
+}
+
+void ApplyBuzzerTone(buzzer::Tone tone)
+{
+    if (tone == buzzer_tone) return;
+    constexpr float kLoudness = 0.5f;
+    switch (tone)
+    {
+    case buzzer::Tone::Fault:
+        BSP_Buzzer.Set_Sound(BUZZER_FREQUENCY_E7, kLoudness);
+        break;
+    case buzzer::Tone::ReadyC6:
+        BSP_Buzzer.Set_Sound(BUZZER_FREQUENCY_C6, kLoudness);
+        break;
+    case buzzer::Tone::ReadyE6:
+        BSP_Buzzer.Set_Sound(BUZZER_FREQUENCY_E6, kLoudness);
+        break;
+    case buzzer::Tone::ReadyG6:
+        BSP_Buzzer.Set_Sound(BUZZER_FREQUENCY_G6, kLoudness);
+        break;
+    case buzzer::Tone::ReadyC7:
+        BSP_Buzzer.Set_Sound(BUZZER_FREQUENCY_C7, kLoudness);
+        break;
+    case buzzer::Tone::Silent:
+        BSP_Buzzer.Silence();
+        break;
+    }
+    buzzer_tone = tone;
 }
 
 chassis::Feedback ReadFeedback()
@@ -275,6 +307,18 @@ void ControlCycle()
         g_chassis_debug.drive_current_a[i] = model_active ? runtime.GetOutput().Chassis_Output_Bus_dji_current[i] : 0.0f;
         g_chassis_debug.dm_target[i] = model_active ? runtime.GetOutput().Chassis_Output_Bus_dm_p_cmd[i] : feedback.dm_position[i];
     }
+    buzzer::Input buzzer_input{};
+    buzzer_input.now_ms = now;
+    buzzer_input.state = control.GetState();
+    buzzer_input.stop_reason = control.GetStopReason();
+    buzzer_input.ready = buzzer_input.state == chassis::State::Controlling &&
+        runtime.IsHomed() && runtime.GetOutput().Chassis_Output_Bus_ready;
+    const auto &command = control.GetCommand();
+    buzzer_input.remote_valid = command.valid;
+    buzzer_input.switch_on = command.switch_on;
+    buzzer_input.switch_off = command.switch_off;
+    buzzer_input.neutral = command.neutral;
+    ApplyBuzzerTone(buzzer_alert.Update(buzzer_input));
     previous_state = control.GetState();
     ++send_phase;
     UpdateMaximum(g_chassis_debug.cycle_max_us,
@@ -311,6 +355,8 @@ void Chassis_CAN_Rx_Dispatch(FDCAN_HandleTypeDef *hfdcan, FDCAN_RxHeaderTypeDef 
 void Chassis_Task_Init(void)
 {
     if (initialized) return;
+    buzzer_alert.Reset();
+    buzzer_tone = buzzer::Tone::Silent;
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
     tick_semaphore = osSemaphoreNew(1, 0, nullptr);
