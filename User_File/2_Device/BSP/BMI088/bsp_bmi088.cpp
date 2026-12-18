@@ -189,6 +189,7 @@ Struct_BMI088_Attitude Class_BMI088::Get_Attitude() const
     Struct_BMI088_Attitude result;
     taskENTER_CRITICAL();
     result = published_;
+    result.recovering = recoveryPending_;
     taskEXIT_CRITICAL();
     const float q[4] = {result.quat.w, result.quat.x, result.quat.y, result.quat.z};
     Class_Filter_VQF::quatToEulerZYX(q, result.euler.yaw,
@@ -300,7 +301,7 @@ void Class_BMI088::ProcessQueuedSamples()
             (void)accelQueue_.Pop(sample);
             if (sample.valid)
             {
-                (void)vqf_.updateAcc(sample.value);
+                acceptedAccelTimestamp_ = vqf_.updateAcc(sample.value) ? sample.timestamp_us : 0U;
                 taskENTER_CRITICAL();
                 originalAccel_ = {sample.value[0], sample.value[1], sample.value[2]};
                 taskEXIT_CRITICAL();
@@ -312,7 +313,7 @@ void Class_BMI088::ProcessQueuedSamples()
             (void)gyroQueue_.Pop(sample);
             if (sample.valid)
             {
-                (void)vqf_.updateGyr(sample.value);
+                acceptedGyroTimestamp_ = vqf_.updateGyr(sample.value) ? sample.timestamp_us : 0U;
                 taskENTER_CRITICAL();
                 originalGyro_ = {sample.value[0], sample.value[1], sample.value[2]};
                 taskEXIT_CRITICAL();
@@ -340,6 +341,9 @@ void Class_BMI088::PublishState(uint64_t timestampUs)
     next.gyro_bias = {bias[0], bias[1], bias[2]};
     next.rest_detected = vqf_.getRestDetected();
     next.timestamp_us = timestampUs;
+    next.gyro_timestamp_us = acceptedGyroTimestamp_;
+    next.accel_timestamp_us = acceptedAccelTimestamp_;
+    next.sequence = published_.sequence + 1U; // Single task owns publication.
 
     taskENTER_CRITICAL();
     next.accel = originalAccel_;

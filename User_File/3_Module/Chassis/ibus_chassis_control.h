@@ -32,11 +32,13 @@ enum class StopReason : uint8_t
 
 struct Feedback
 {
+    uint64_t rx_us[8]{}; // TIM5 at CAN RX dispatch. Independent of safety HAL ticks.
     uint32_t rx_ms[8]{};
     uint32_t rx_sequence[8]{};
     bool seen[8]{};
     uint8_t dm_status[4]{};
     float dm_position[4]{};
+    float dm_omega[4]{}; // Raw motor coordinates, rad/s.
     float wheel_omega[4]{}; // BSP output shaft rad/s, before multiplying gearbox ratio.
 };
 

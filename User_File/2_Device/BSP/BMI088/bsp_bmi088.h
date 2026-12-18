@@ -5,43 +5,11 @@
 #include "Gyro/bsp_bmi088_gyro.h"
 #include "1_Middleware/Algorithm/Filter/VQF/alg_filter_vqf.h"
 #include "1_Middleware/Algorithm/Filter/VQF/bmi088_spsc_queue.h"
+#include "bmi088_types.h"
 #include "FreeRTOS.h"
 #include "task.h"
 
 #include <cstdint>
-
-struct Struct_BMI088_Vec3
-{
-    float x;
-    float y;
-    float z;
-};
-
-struct Struct_BMI088_Quat
-{
-    float w;
-    float x;
-    float y;
-    float z;
-};
-
-struct Struct_BMI088_Euler
-{
-    float yaw;
-    float pitch;
-    float roll;
-};
-
-struct Struct_BMI088_Attitude
-{
-    Struct_BMI088_Quat quat;
-    Struct_BMI088_Euler euler;
-    Struct_BMI088_Vec3 accel;
-    Struct_BMI088_Vec3 gyro;
-    Struct_BMI088_Vec3 gyro_bias;
-    bool rest_detected;
-    uint64_t timestamp_us;
-};
 
 struct Struct_BMI088_Sample
 {
@@ -111,6 +79,8 @@ private:
     Struct_BMI088_Attitude published_{};
     Struct_BMI088_Vec3 originalAccel_{};
     Struct_BMI088_Vec3 originalGyro_{};
+    uint64_t acceptedGyroTimestamp_ = 0U;
+    uint64_t acceptedAccelTimestamp_ = 0U;
     TaskHandle_t vqfTaskHandle_ = nullptr;
 
     void VQF_Task();
