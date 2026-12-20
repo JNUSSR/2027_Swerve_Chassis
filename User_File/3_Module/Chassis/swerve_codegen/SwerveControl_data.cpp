@@ -9,7 +9,7 @@
 //
 // Model version                  : 1.39
 // Simulink Coder version         : 24.2 (R2024b) 21-Jun-2024
-// C/C++ source code generated on : Thu Dec 17 13:23:00 2026
+// C/C++ source code generated on : Sun Dec 20 21:16:16 2026
 //
 // Target selection: ert.tlc
 // Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -57,7 +57,7 @@ SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
   //    '<S5>/Frame_StateMachine'
   //    '<S6>/Plan_Twist'
 
-  0.05F,
+  0.0549F,
 
   // Mask Parameter: Twist_Planner_AccelerationLimit
   //  Referenced by: '<S6>/Plan_Twist'
