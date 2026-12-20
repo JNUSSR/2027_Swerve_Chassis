@@ -9,7 +9,7 @@
 //
 // Model version                  : 1.39
 // Simulink Coder version         : 24.2 (R2024b) 21-Jun-2024
-// C/C++ source code generated on : Sun Dec 20 21:16:16 2026
+// C/C++ source code generated on : Sun Dec 20 22:59:32 2026
 //
 // Target selection: ert.tlc
 // Embedded hardware selection: ARM Compatible->ARM Cortex-M
@@ -82,7 +82,7 @@ SwerveController::P_SwerveControl_T SwerveController::SwerveControl_P{
   // Mask Parameter: u_Swerve_Kinematics_HomeTolerance
   //  Referenced by: '<S3>/Swerve Control'
 
-  0.05F,
+  0.12F,
 
   // Mask Parameter: DiscreteDerivative_ICPrevScaledInput
   //  Referenced by: '<S68>/UD'
