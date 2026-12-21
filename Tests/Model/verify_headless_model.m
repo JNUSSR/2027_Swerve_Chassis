@@ -1,8 +1,15 @@
 function results = verify_headless_model()
 % Run against the live model, plus exact-source state-machine boundary tests.
 model = 'SwerveControl';
+modelDir = 'E:/JNU_SSR/2027_Swerve_Simulink/model';
 root = fileparts(mfilename('fullpath'));
 addpath(root);
+if isfolder(modelDir)
+    addpath(modelDir,'-begin');
+end
+if ~bdIsLoaded(model)
+    load_system(fullfile(modelDir,[model '.slx']));
+end
 chart = find(sfroot,'-isa','Stateflow.EMChart', ...
     'Path',Simulink.ID.getFullName([model ':321']));
 expected = strrep(fileread(fullfile(root,'command_frame_source.m')), ...
@@ -63,7 +70,7 @@ newOutput = out.yout.get(1).Values;
 baselineDir = fullfile(root,'..','..','build','model-tests');
 if ~isfolder(baselineDir), mkdir(baselineDir); end
 baselineFile = fullfile(baselineDir,'HeadlessBaseline.slx');
-copyfile('E:/JNU_SSR/USB2CAN/diagnostics/headless_review/SwerveControl_v1_34_before.slx.bak',baselineFile);
+copyfile('E:/JNU_SSR/2027_Swerve_Simulink/baselines/SwerveControl_v1_34_before.slx.bak',baselineFile);
 addpath(baselineDir);
 u = rmfield(u,'field_requested');
 in = make_input('HeadlessBaseline',u,t);

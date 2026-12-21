@@ -10,12 +10,13 @@
 
 - **项目**：暨南大学 SSR 战队 ROBOCON 2027 舵轮底盘（DM02 开发板，STM32H723，1 MB Flash / 560 KB RAM）。
 - **工具链**：STM32CubeMX + CMake (>= 3.22) + Ninja + `arm-none-eabi-gcc/g++` + FreeRTOS + 主机 CTest（MinGW/Clang）。
-- **当前已实车验收基线**：**`V2_Final`（阶段二最终稳定版）已实车跑通并存档**
+- **当前已实车验收基线**：**`V3.1`（基于 `V2_Final` 演进）已实车跑通**
   - 4 舵轮底盘 1 kHz 闭环控制（M3508/C620 + 达妙 MIT 转向电机，FDCAN2）+ iBUS 遥控（UART7）+ 板载无源蜂鸣器声音反馈（TIM12 CH2，归零就绪 `C6-E6-G6-C7` 上升琶音 + 非正常故障 `E7` 5 秒周期告警）；
-  - 板载 BMI088 + 6 轴 VQF 姿态解算（SPI2 链式 DMA + EXTI15_10），提供 `BSP_BMI088.Get_Attitude()`；
-  - Simulink Embedded Coder `SwerveControl`（当前已合入 `main` 基线 **v1.39**：规范化 Mask 参数面板版，含 `Command_Frame` 世界系无头控制与停稳防热切切换、`TranslationLeadTime = 0.02 s` 小陀螺平动超前补偿、`Twist_Planner` 世界系共享摩擦圆规划器 `2.1 m/s²`、限速轨迹角选支、原始电机坐标 `±11.0 rad` 安全软限位、底层 `2000 rad/s²` 保护斜坡、`.sldd` 共享参数字典、航向保持/PID，以及 `SWA`/`SWD` 中间态 `1500±100` 安全解码，已实车验证通过）+ XCP External Mode（USART10，921600 8N1，500 Hz 2 分频采样）；
+  - 板载 BMI088 + 6 轴 VQF 姿态解算（SPI2 链式 DMA + EXTI15_10）+ HAL 无关统一 IMU 抽象层（`User_File/3_Module/Imu/`，预留外参供后续 Epson M-G365PDF1 无缝接入）；
+  - 1 kHz 舵轮轮式+IMU 融合局部里程计（`User_File/3_Module/Odometry/`，复用模型参数、IMU 主导航向、3/4 轮一致性抗打滑、10 ms 精确面积滤波 + `sinc` 圆弧投影、`Controlling && ready` 上升沿自动归零、无锁 seqlock 快照 `g_local_odometry_snapshot` / `Chassis_ReadLocalOdometry`）；实车标定有效轮半径 `0.0549 m`（9.6 m 往返闭环误差 `1.46 cm`、零打滑）；
+  - Simulink Embedded Coder `SwerveControl`（v1.39，规范化 Mask 参数面板版，独立工作区位于 `E:/JNU_SSR/2027_Swerve_Simulink/`，含 `Command_Frame` 世界系无头控制、`TranslationLeadTime = 0.02 s`、`Twist_Planner` `2.1 m/s²`、`HomeTolerance = 0.12 rad`、`SwerveWheelRadius = 0.0549 m`、`±11.0 rad` 软限位、`.sldd` 共享字典、`SWA`/`SWD` 中间态安全解码）+ XCP External Mode（`ENABLE_XCP=ON` 独占 USART10，921600 8N1，500 Hz；`ENABLE_XCP=OFF` 下由 `UartTask` 100 Hz 发送 15 通道 VOFA+ JustFloat 调试遥测）；
   - CMake 配置期自动同步 Simulink 生成代码与 `SwerveControl.mk` XCP 宏；
-  - XCP 大块内存池与 UART10 软队列已迁入 `RAM_D1`（320 KB），`DTCMRAM` 占用 ~70.3%，主机 CTest 10/10 全通过。
+  - XCP 大块内存池与 UART10 软队列已迁入 `RAM_D1`（320 KB），`DTCMRAM` 占用 ~71.2%，主机 CTest 12/12 全通过。
 
 ---
 
@@ -73,7 +74,7 @@ cmake --build --preset Release --target xcp_transport_compile_check
 cmake --preset Debug-XCP; cmake --build --preset Debug-XCP
 cmake --preset Release-XCP; cmake --build --preset Release-XCP
 
-# 3. 主机侧单元测试（9/9，完全离线，编仓库快照）
+# 3. 主机侧单元测试（12/12，完全离线，编仓库快照）
 cmake -S Tests/Communication -B build/host-tests -G Ninja
 cmake --build build/host-tests
 ctest --test-dir build/host-tests --output-on-failure

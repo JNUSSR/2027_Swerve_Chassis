@@ -11,10 +11,10 @@
 | :--- | :--- |
 | **仓库路径 / 远程** | `E:\JNU_SSR\2027_Swerve_Chassis` / `https://github.com/JNUSSR/2027_Swerve_Chassis.git` |
 | **硬件平台** | DM02 开发板（STM32H723，1 MB Flash，128 KB DTCM + 320 KB RAM_D1 + 32 KB RAM_D2 + 16 KB RAM_D3 + 64 KB ITCM） |
-| **当前归档里程碑** | **`V2_Final`（Stage 2.9，Tag `V2_Final`）已实车验证通过并合入 `main`**（基于 Stage 2 Tag `v0.2.0-stage2-xcp` 演进，经 `feat/modular-swerve-model` → `feat/steering-angle-selection` → `feat/friction-circle-shaper` → `feat/headless-world-control` → `feat/buzzer-feedback` 合并） |
-| **Simulink 模型快照** | `SwerveControl` **v1.39**（规范化 Mask 参数面板版，MATLAB R2024b Embedded Coder，配套 `SwerveControl_Data.sldd` 共享字典；含 `Command_Frame` 世界系无头控制与停稳防热切切换、`TranslationLeadTime = 0.02 s`、`Twist_Planner` 世界系共享摩擦圆 `AccelerationLimit = 2.1 m/s²`、底层保护斜坡 `2000 rad/s²`、限速轨迹角选支、原始电机坐标 `±11.0 rad` 软限位） |
-| **主机单元测试** | **10 / 10 通过**（CTest，MinGW GCC + Ninja，离线独立于外部 Simulink 目录） |
-| **本地外部目录（本机参考）** | MATLAB：`E:/MATLAB R2024b`；主模型：`E:/JNU_SSR/USB2CAN/examples/Modular/SwerveControl.slx`（+ `SwerveControl_Data.sldd`）；Simulink 代码生成：`E:/JNU_SSR/SimulinkEmbeddedCoder/SwerveControl_ert_rtw`（仅写在本地 `CMakeUserPresets.json`） |
+| **当前归档里程碑** | **`V3.1`（`feat/local-odometry`，基于 `V2_Final`）已实车验收通过**（新增 HAL 无关 IMU 抽象层 + 1 kHz 舵轮轮式/IMU 融合局部里程计、实车标定轮半径 `0.0549 m`、放宽归零容差 `HomeTolerance = 0.12 rad`、`ENABLE_XCP=OFF` 专属 `USART10` 15 通道 VOFA+ JustFloat 调试遥测，并独立整理 Simulink 工作区至 `E:/JNU_SSR/2027_Swerve_Simulink/`） |
+| **Simulink 模型快照** | `SwerveControl` **v1.39**（规范化 Mask 参数面板版，MATLAB R2024b Embedded Coder，配套 `SwerveControl_Data.sldd` 共享字典；含 `Command_Frame` 世界系无头控制与停稳防热切切换、`TranslationLeadTime = 0.02 s`、`Twist_Planner` 世界系共享摩擦圆 `AccelerationLimit = 2.1 m/s²`、底层保护斜坡 `2000 rad/s²`、限速轨迹角选支、原始电机坐标 `±11.0 rad` 软限位；实车标定 `SwerveWheelRadius = 0.0549 m`、`HomeTolerance = 0.12 rad`） |
+| **主机单元测试** | **12 / 12 通过**（CTest，MinGW GCC + Ninja，离线独立于外部 Simulink 目录） |
+| **本地外部目录（本机参考）** | MATLAB：`E:/MATLAB R2024b`；主模型：`E:/JNU_SSR/2027_Swerve_Simulink/model/SwerveControl.slx`（+ `SwerveControl_Data.sldd`，回归基线位于 `baselines/`）；Simulink 代码生成：`E:/JNU_SSR/SimulinkEmbeddedCoder/SwerveControl_ert_rtw`（全局 `CacheFolder` 锁定为 `E:/JNU_SSR/SimulinkEmbeddedCoder/cache`，仅写在本地 `CMakeUserPresets.json`） |
 
 ### 里程碑演进记录（Changelog）
 
@@ -27,7 +27,8 @@
 | **Stage 2.7** (`feat/friction-circle-shaper` → `main`) | 2026-12 | 升级至 `SwerveControl` **v1.33**：① 在航向控制后、运动学前新增独立 Mask 子系统 `Twist_Planner`（单 MATLAB Function + `persistent` 世界系速度状态，四轮最大加速度同比例缩比，实车定稿 `AccelerationLimit = 2.1 m/s²` 进入 `SwerveControl_P.Twist_Planner_AccelerationLimit`）；② 航向纠偏后增加轮速可行域检查，打通 `ready` 归零清零/同步锁 `yaw` 与松旋转杆稳定判停（替代旧 600 ms 提前超时）；③ 几何/轮径/减速比/轮速上限抽入 `.sldd` 共享参数对象，底层保护斜坡调宽至 `2000 rad/s²`。定向仿真、关键固件构建与主机 9/9 单测通过。 | **已上车实测验证通过并合入 `main`** |
 | **Stage 2.8** (`feat/headless-world-control` → `main`) | 2026-12-17 | 升级至 `SwerveControl` **v1.39**：① 在航向控制前新增独立 Mask 子系统 `Command_Frame`，仅扩展输入 `field_requested`，实现策略 2 停稳切换（100 ms 窗口，双向禁热切）、相对世界系平动投影、`SWD=ON` 启动零指令门控、断使能重使能重置正前方与切换当拍重锁航向，实车定稿小陀螺平动超前补偿 `TranslationLeadTime = 0.02 s`；② 固件接入 `SWD`（CH10，`channels[9]`），遥控限幅拆分为旋转不变的 `LimitCommand`，并修复 `SWA`/`SWD` 物理拨杆中途 `1500±100` 误触发 `InvalidChannels` 问题（`SWA` 中间态立即断使能且不授 `SawOff`，`SWD` 中间态保持最近有效端点）。整模仿真、主机 9/9、四套固件及两套传输编译检查通过，验证记录见 `docs/HEADLESS_VALIDATION.md`。 | **已上车实测验证通过并合入 `main`** |
 | **Stage 2.9 / `V2_Final`** (`feat/buzzer-feedback` → `main`) | 2026-12-17 | 纯固件新增板载无源蜂鸣器声音反馈（零 Simulink / Bus 改动）：① 新增 HAL 无关 `buzzer::AlertController`（`User_File/3_Module/Buzzer/`），由 `ChassisTask` 1 kHz 末尾仅在音调变化时非阻塞写 `TIM12 CH2`；② 归零就绪（`Controlling && ready` 上升沿）播放 `C6-E6-G6-C7` 上升琶音（`70/5/70/5/70/5/180 ms`，总长 `405 ms`），非正常故障立即以 `E7 (2637 Hz)` 响 `1000 ms` 并每 `5000 ms` 重复；开机未连遥控保持静音，全故障经有效 `SWA=OFF` + 归中 `200 ms` 消音；③ 修复 `bsp_buzzer` 除零、显式 `Silence()` 及 `TIM12` 无预装载降 `ARR` 时 `CNT` 越界保护。主机 CTest 扩至 10/10，四套固件与两套传输编译检查通过，封板打标 **`V2_Final`**。 | **已上车实测验证通过并打标 `V2_Final`** |
-| **Stage 3 (V3)**（规划中） | TBD | 上下位机配合（MAVLink 速度/导航/故障遥测）、1 kHz 舵轮轮式里程计、自动导航与上层机构联动。 | 待启动 |
+| **V3.1** (`feat/local-odometry`) | 2026-12-21 | ① 新增 HAL 无关 IMU 抽象层（`User_File/3_Module/Imu/`，统一 `base_link` FLU、保留 BMI088 16,000 拍控制输入逐位等价，预留旋转外参/杆臂占位供后续 Epson M-G365PDF1 无缝接入）与独立 `TIM5` 硬件微秒时间戳（BMI088 DRDY + FDCAN2 RX）；② 新增 1 kHz 舵轮轮式+IMU 融合局部里程计（`User_File/3_Module/Odometry/`，复用 `SwerveControl_P` 几何与零偏参数、航向信任 IMU、IMU 约束四轮平移 + ≥3 轮一致性抗打滑、10 ms 精确面积滤波 + 中点航向 `sinc` 圆弧投影、`Controlling && ready` 上升沿自动归零并递增 `reset_count`、无锁 seqlock 快照 `g_local_odometry_snapshot` / `Chassis_ReadLocalOdometry`）；③ 实车通过 X/Y/旋转三轴交叉标定包胶轮有效半径 `SwerveWheelRadius = 0.0549 m`（同步 `kWheelRadius`），9.6 m 往返 X 闭环误差 `1.46 cm`、零打滑；④ 放宽 `HomeTolerance = 0.12 rad` 消除原地静摩擦卡归零；⑤ `ENABLE_XCP=OFF` 专属 `USART10` 100 Hz 15 通道 VOFA+ JustFloat 调试遥测（含 `I14 = stop_reason`，DMA 缓冲位于 `.ram_d2`）；⑥ 外部 Simulink 模型独立整理至 `E:/JNU_SSR/2027_Swerve_Simulink/` 并锁定全局 `CacheFolder`。主机 CTest 扩至 12/12，四套固件与两套传输检查全通过。 | **已上车实测验证通过** |
+| **V3.2**（规划中） | TBD | 上下位机高速通信（DM02 ↔ ROS 2 上位机：高频上报局部里程计/IMU/未来 3 路 DT35 + 接收 `cmd_vel` 与安全控制权仲裁）与 Epson M-G365PDF1 接入。 | 待启动 |
 
 ---
 
@@ -40,7 +41,7 @@
 | **`FDCAN2`** | 舵轮底盘 8 颗电机 | 驱动轮 M3508/C620：`0x201`~`0x204`（`0x200` 电流帧 1 kHz 下发）；转向达妙 MIT：`0x005`~`0x008`（每 5 ms 轮询下发 1 颗） | `User_File/4_Task/ChassisTask/ibus_chassis_task.cpp` |
 | **`UART7`** | iBUS 遥控接收 | DMA `ReceiveToIdle`，提供原子快照 `IBus_GetSnapshot()` | `User_File/2_Device/Remote/IBus/ibus_uart.cpp` |
 | **`SPI2` + `EXTI15_10`** | BMI088 加速度计 & 陀螺仪 | DRDY 触发链式 DMA；初始化前临时提至 NVIC 优先级 4 轮询完成，随后恢复优先级 5 | `User_File/2_Device/BSP/BMI088/bsp_bmi088.cpp` |
-| **`USART10`** | Simulink XCP External Mode | 921600 8N1，RX/TX 双 DMA（`DMA2_Stream1` / `DMA2_Stream2`），NVIC 优先级 7，外部所有权独占模式 | `User_File/4_Task/ExternalMode/xcp_rtiostream_uart10.cpp` |
+| **`USART10`** | XCP External Mode / VOFA+ 遥测 | 921600 8N1，RX/TX 双 DMA（`DMA2_Stream1` / `DMA2_Stream2`），NVIC 优先级 7：`ENABLE_XCP=ON` 时归 XCP 独占；`ENABLE_XCP=OFF` 时由 `UartTask` 100 Hz 非阻塞 DMA 发送 15 通道 VOFA+ JustFloat 里程计与故障码遥测（64 B 缓冲放 `.ram_d2`） | `xcp_rtiostream_uart10.cpp` / `Uart_Task.cpp` |
 | **`TIM5`** | 高精度系统时间戳 | 3600 s 周期溢出回调 `SYS_Timestamp` | `User_File/1_Middleware/System/Timestamp/` |
 | **`TIM6`** | 1 s 周期回调 | `Task1s_Callback()` | `User_File/4_Task/tsk_config_and_callback/` |
 | **`TIM7`** | 1 ms 周期调度 | 依次调用 BMI088 看门狗、`Chassis_Task_1ms_Notify()`、IWDG 喂狗 | `User_File/4_Task/tsk_config_and_callback/` |
@@ -80,18 +81,24 @@
 │   ├── 3_Module/
 │   │   ├── Buzzer/
 │   │   │   └── buzzer_alert_controller.{h,cpp} # HAL 无关蜂鸣器优先级与音符时序状态机（就绪琶音 / 故障告警）
-│   │   └── Chassis/
-│   │       ├── ibus_chassis_control.{h,cpp}# 遥控解码、125 组合速度上限、HAL 无关安全状态机
-│   │       ├── swerve_runtime.{h,cpp}      # SwerveController 封装、有限性检查、未 ready 驱动电流清零
-│   │       ├── swerve_codegen/             # Simulink ERT 生成快照 + sync_manifest.txt + xcp_codegen_defs.cmake
-│   │       └── xcp_off_stubs/              # ENABLE_XCP=OFF 与主机单测专用极简桩头（rtw_extmode.h / sysran_types.h）
+│   │   ├── Chassis/
+│   │   │   ├── ibus_chassis_control.{h,cpp}# 遥控解码、125 组合速度上限、HAL 无关安全状态机
+│   │   │   ├── swerve_runtime.{h,cpp}      # SwerveController 封装、有限性检查、未 ready 驱动电流清零
+│   │   │   ├── swerve_codegen/             # Simulink ERT 生成快照 + sync_manifest.txt + xcp_codegen_defs.cmake
+│   │   │   └── xcp_off_stubs/              # ENABLE_XCP=OFF 与主机单测专用极简桩头（rtw_extmode.h / sysran_types.h）
+│   │   ├── Imu/
+│   │   │   ├── imu_sample.{h,cpp}          # HAL 无关统一 IMU base_link FLU 抽象与外参旋转（预留 Epson G365）
+│   │   │   └── bmi088_imu_adapter.{h,cpp}  # BMI088 适配器（零偏/健康/独立时间戳，单位阵下逐位等价原输入）
+│   │   └── Odometry/
+│   │       ├── local_odometry.{h,cpp}      # 1 kHz 舵轮轮式+IMU 融合局部里程计（抗打滑、精确面积滤波、sinc 投影）
+│   │       └── swerve_odometry_parameters.{h,cpp} # 复用 SwerveControl_P 机械参数与一致性校验
 │   ├── 4_Task/
-│   │   ├── ChassisTask/                # 1 kHz 底盘控制主任务（ChassisTask.h, ibus_chassis_task.cpp）
+│   │   ├── ChassisTask/                # 1 kHz 底盘控制主任务、CAN 硬件打标与 seqlock 里程计发布
 │   │   ├── ExternalMode/               # XCP 桥接、无锁事件门控、自定义平台层与 USART10 rtIOStream
-│   │   ├── MAVLink/                    # MAVLink 通信任务（Uart_Task.{h,cpp}）
+│   │   ├── MAVLink/                    # 低优先级串口任务（Uart_Task.{h,cpp}：iBUS 轮询 + XCP-OFF VOFA+ 遥测）
 │   │   └── tsk_config_and_callback/    # 外设初始化与 TIM/CAN/EXTI 回调总路由
 │   └── 5_Protocol/                     # iBUS 解析器与 MAVLink v2 协议头
-└── Tests/Communication/                # 独立主机侧 CTest 单元测试套件（10 项）
+└── Tests/Communication/                # 独立主机侧 CTest 单元测试套件（12 项）
 ```
 
 ### 3.2 FreeRTOS 任务清单
@@ -112,7 +119,7 @@
 ### 4.1 遥控映射与物理参数（`ibus_chassis_control.h`）
 
 - **齿轮比 / 电流换算**：`kDriveGearRatio = 3591/187 ≈ 19.2032`；`kCurrentScale = 16384/20 = 819.2`（驱动输出限幅 `±10 A`）。
-- **几何与轮速上限**：轮半径 `0.05 m`，轮心坐标 `(±0.34, ±0.34) m`，单轮电机轴转速上限 `800 rad/s`（`LimitTwist` 保持线/角速度比例等比缩放）。
+- **几何与轮速上限**：有效滚动轮半径 `0.0549 m`（110 mm 包胶轮实车三轴标定，与 `.sldd` 中 `SwerveWheelRadius` 一致），轮心坐标 `(±0.34, ±0.34) m`，单轮电机轴转速上限 `800 rad/s`（`LimitTwist` 保持线/角速度比例等比缩放）。
 - **三档速度限制**：
   - 线速度幅值：`{0.6, 1.2, 2.0} m/s`；
   - 角速度幅值：`{1.0, 2.0, 3.0} rad/s`。
@@ -195,14 +202,14 @@
   - 固件侧 `XCP_PRINTF` 置为空操作避免打印阻塞；互斥锁映射到带优先级继承的 `osMutexPrioInherit`；
   - USART10 使用无锁单生产者/单消费者环形队列 `XcpByteQueue`（RX 4 KB + TX 4 KB）配合 256 B DMA 块发送。
 
-### 6.2 内存分区布局（`V2_Final` / v1.39 `Release-XCP` 实测数据）
+### 6.2 内存分区布局（`V3.1` / v1.39 `Release-XCP` 实测数据）
 
 | 内存区域 | 地址与总容量 | 放置内容 | `Release-XCP` 实测占用 | 备注 |
 | :--- | :--- | :--- | :--- | :--- |
-| **`DTCMRAM`** | `0x20000000` (128 KB) | `.data`、`.bss`、`SwerveControl_Obj` (760 B)、`SwerveControl_P` (504 B)、FreeRTOS `ucHeap` (15 KB)、`vqfTaskStack` (8 KB)、预留 `_Min_Heap_Size` (16 KB) + `_Min_Stack_Size` (32 KB) | **92,152 / 131,072 B (70.31%)** | 含 48 KB 预留堆栈 |
+| **`DTCMRAM`** | `0x20000000` (128 KB) | `.data`、`.bss`、`SwerveControl_Obj` (760 B)、`SwerveControl_P` (504 B)、`g_local_odometry_snapshot` (416 B)、FreeRTOS `ucHeap` (15 KB)、`vqfTaskStack` (8 KB)、预留 `_Min_Heap_Size` (16 KB) + `_Min_Stack_Size` (32 KB) | **93,360 / 131,072 B (71.23%)** | 含 48 KB 预留堆栈 |
 | **`RAM_D1`** | `0x24000000` (320 KB) | `.ram_d1_bss (NOLOAD)`，XCP 两块池及 UART10 的 `rxQueue` / `txQueue` | **25,072 / 327,680 B (7.65%)** | `.ram_d1_bss` 为 `NOBITS`，大小 `0x61f0` |
-| **`RAM_D2`** | `0x30000000` (32 KB) | `.ram_d2 (NOLOAD)`：`UART*_Manage_Object`、`SPI*_Manage_Object`、`txDmaBuffer` | **17,088 / 32,768 B (52.15%)** | 外设 DMA 缓冲专用（不变） |
-| **`FLASH`** | `0x08000000` (1024 KB) | 代码与常量（含 XCP 运行时、模型与蜂鸣器反馈） | **138,740 B (13.23%)** | `V2_Final` 归档实测 |
+| **`RAM_D2`** | `0x30000000` (32 KB) | `.ram_d2 (NOLOAD)`：`UART*_Manage_Object`、`SPI*_Manage_Object`、`txDmaBuffer`（`ENABLE_XCP=OFF` 时含 64 B `odometryVofaDmaFrame`） | **17,088 / 32,768 B (52.15%)** | 外设 DMA 缓冲专用 |
+| **`FLASH`** | `0x08000000` (1024 KB) | 代码与常量（含 XCP 运行时、模型、蜂鸣器、IMU 抽象与局部里程计） | **146,548 B (13.98%)** | `V3.1` 实测 |
 
 **关键实现细节（不可误改）**：
 1. `xcp_platform_custom.h` 与 `xcp_rtiostream_uart10.cpp` 在 `#if defined(__arm__) && !defined(XCP_PLATFORM_HOST_TEST)` 下将段名设为 **`.bss.ram_d1_bss`**（让 GCC 在 `.obj` 级别即输出 `NOBITS`，无 `PROGBITS` 冲突）；
@@ -227,7 +234,7 @@ cmake --preset Debug-XCP; cmake --build --preset Debug-XCP
 cmake --preset Release-XCP; cmake --build --preset Release-XCP
 ```
 
-### 7.2 主机侧单元测试（10 项）
+### 7.2 主机侧单元测试（12 项）
 
 ```powershell
 cmake -S Tests/Communication -B build/host-tests -G Ninja
@@ -235,7 +242,7 @@ cmake --build build/host-tests
 ctest --test-dir build/host-tests --output-on-failure
 ```
 
-当前 10 项测试：`communication_tests`、`chassis_tests`（含阶段一安全/125 组合速度/故障锁存 + 脏实例复位等价性 + v1.20 航向修正可观测性）、`buzzer_alert_tests`、`xcp_byte_queue_tests`、`xcp_platform_tests`、`vqf_tests`、`bmi088_spsc_queue_tests`、`spi_chain_tests`、`xcp_uart_transport_tests`、`xcp_event_gate_tests`。
+当前 12 项测试：`communication_tests`、`chassis_tests`（含安全/125 组合速度/故障锁存 + 脏实例复位等价性 + 航向修正可观测性）、`buzzer_alert_tests`、`xcp_byte_queue_tests`、`xcp_platform_tests`、`vqf_tests`、`bmi088_spsc_queue_tests`、`spi_chain_tests`、`xcp_uart_transport_tests`、`xcp_event_gate_tests`、`imu_abstraction_tests`（外参旋转、异常标志与 16,000 拍控制路径逐位等价）、`local_odometry_tests`（16 方向直行、多圈圆弧解析解、打滑剔除与多轮冲突冻结、跨 3600 s 时间回绕、5 ms 舵角相位补偿、复位与故障语义、精确面积滤波）。
 
 无头分支扩充 `chassis_tests` 覆盖 SWD 合法边界、非法值故障锁存、旋转不变限幅、生成代码各角度与多圈投影、无头启动零指令等待和断使能复位等价。`Tests/Model/verify_headless_model.m` 通过原生 MATLAB MCP 运行整模仿真，覆盖双向等待与取消、停稳条件、航向重锁、连续多圈旋转、非零超前补偿、轮速上限和规划加速度，并与修改前模型进行有头模式逐拍输出比较。该 MATLAB 验证需要本机外部模型和保存前备份，主机 CTest 仍完全离线。
 
