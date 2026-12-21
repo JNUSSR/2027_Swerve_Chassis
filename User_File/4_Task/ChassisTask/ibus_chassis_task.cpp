@@ -9,6 +9,9 @@
 #include "3_Module/Buzzer/buzzer_alert_controller.h"
 #include "3_Module/Chassis/ibus_chassis_control.h"
 #include "3_Module/Chassis/swerve_runtime.h"
+#include "3_Module/Imu/bmi088_imu_adapter.h"
+#include "3_Module/Odometry/swerve_odometry_parameters.h"
+#include "1_Middleware/System/Timestamp/sys_timestamp.h"
 #if defined(ENABLE_XCP) && ENABLE_XCP
 #include "4_Task/ExternalMode/xcp_chassis_bridge.h"
 #endif
@@ -16,6 +19,9 @@
 extern FDCAN_HandleTypeDef hfdcan2;
 SwerveController SwerveControl_Obj;
 volatile ChassisDebugStatus g_chassis_debug{};
+// Sole writer in this translation unit. LiveWatch reads this object directly.
+volatile ChassisLocalOdometrySnapshot g_local_odometry_snapshot{};
+volatile uint32_t g_local_odometry_reset_request = 0U;
 
 namespace
 {
@@ -44,6 +50,9 @@ SteeringMotor steer[4];
 chassis::IbusChassisControl control;
 chassis::SwerveRuntime runtime(SwerveControl_Obj);
 chassis::Feedback isr_feedback;
+chassis::Feedback cycle_feedback;
+odometry::LocalOdometry local_odometry;
+odometry::Input odometry_input; // Sole task owner, keeps the 2 KB task stack small.
 osSemaphoreId_t tick_semaphore = nullptr;
 volatile bool initialized = false;
 volatile bool overrun = false;
@@ -74,6 +83,47 @@ void UpdateMaximum(volatile uint32_t &destination, uint32_t value)
     if (value > destination) destination = value;
 }
 
+template <typename T>
+void Publish(volatile T &destination, const T &source)
+{
+    auto *out = reinterpret_cast<volatile unsigned char *>(&destination);
+    const auto *in = reinterpret_cast<const unsigned char *>(&source);
+    for (unsigned i = 0; i < sizeof(T); ++i) out[i] = in[i];
+}
+
+void UpdateOdometry(const chassis::Feedback &feedback, uint64_t snapshot_time_us)
+{
+    const uint32_t start = DWT->CYCCNT;
+    odometry_input.now_us = snapshot_time_us;
+    odometry_input.state = control.GetState();
+    odometry_input.ready = runtime.IsHomed() &&
+        runtime.GetOutput().Chassis_Output_Bus_ready;
+    odometry_input.reset_requested = g_local_odometry_reset_request != 0U;
+    if (odometry_input.reset_requested) g_local_odometry_reset_request = 0U;
+    for (unsigned i = 0; i < 4; ++i)
+    {
+        auto &wheel = odometry_input.wheels[i];
+        wheel.drive_timestamp_us = feedback.rx_us[i];
+        wheel.steer_timestamp_us = feedback.rx_us[i + 4];
+        wheel.output_omega_rad_s = feedback.wheel_omega[i];
+        wheel.steer_position_rad = feedback.dm_position[i];
+        wheel.steer_omega_rad_s = feedback.dm_omega[i];
+        wheel.drive_seen = feedback.seen[i];
+        wheel.steer_seen = feedback.seen[i + 4] && feedback.dm_status[i] == 1U;
+    }
+    const auto geometry = odometry::FromModelParameters(odometry::ModelParameters());
+    const auto &status = local_odometry.Update(odometry_input, geometry);
+    ++g_local_odometry_snapshot.publication_sequence;
+    __DMB();
+    Publish(g_local_odometry_snapshot.odometry, status);
+    Publish(g_local_odometry_snapshot.imu, odometry_input.imu);
+    Publish(g_local_odometry_snapshot.wheels, odometry_input.wheels);
+    UpdateMaximum(g_local_odometry_snapshot.update_max_us,
+                  ElapsedMicroseconds(start, DWT->CYCCNT));
+    __DMB();
+    ++g_local_odometry_snapshot.publication_sequence;
+}
+
 void ApplyBuzzerTone(buzzer::Tone tone)
 {
     if (tone == buzzer_tone) return;
@@ -102,13 +152,13 @@ void ApplyBuzzerTone(buzzer::Tone tone)
     buzzer_tone = tone;
 }
 
-chassis::Feedback ReadFeedback()
+const chassis::Feedback &ReadFeedback()
 {
     const uint32_t mask = __get_PRIMASK();
     __disable_irq();
-    const chassis::Feedback snapshot = isr_feedback;
+    cycle_feedback = isr_feedback;
     __set_PRIMASK(mask);
-    return snapshot;
+    return cycle_feedback;
 }
 
 void ZeroDrive()
@@ -177,10 +227,16 @@ void SendAcquisition(const chassis::Feedback &feedback, uint32_t now)
     }
 }
 
+uint64_t ReadImu()
+{
+    odometry_input.imu = imu::FromBmi088(BSP_BMI088.Get_Attitude());
+    return SYS_Timestamp.Get_Now_Microsecond();
+}
+
 void ControlCycle()
 {
     const uint32_t cycleStart = DWT->CYCCNT;
-    const auto feedback = ReadFeedback();
+    const auto &feedback = ReadFeedback();
     const auto remote = IBus_GetSnapshot();
     // Read time after the snapshots: an RX interrupt may advance HAL tick while
     // copying them; subtracting such a newer timestamp would look like a timeout.
@@ -213,12 +269,12 @@ void ControlCycle()
         for (unsigned i = 0; i < 4; ++i) sent_enter_sequence[i] = feedback.rx_sequence[i + 4];
     }
 
-    const Struct_BMI088_Attitude attitude = BSP_BMI088.Get_Attitude();
+    const uint64_t snapshot_time_us = ReadImu();
     chassis::SwerveRuntime::Input input{};
     input.Chassis_Input_Bus_enable = state == chassis::State::Controlling;
     input.Chassis_Input_Bus_field_requested = control.GetCommand().field_requested;
-    input.Chassis_Input_Bus_yaw = attitude.euler.yaw;
-    input.Chassis_Input_Bus_gyro_z = attitude.gyro.z - attitude.gyro_bias.z;
+    input.Chassis_Input_Bus_yaw = odometry_input.imu.yaw_rad;
+    input.Chassis_Input_Bus_gyro_z = odometry_input.imu.gyro_rad_s.z;
     if (state == chassis::State::Controlling)
         for (unsigned i = 0; i < 3; ++i)
             input.Chassis_Input_Bus_twist[i] = control.GetCommand().twist[i];
@@ -319,6 +375,8 @@ void ControlCycle()
     buzzer_input.switch_off = command.switch_off;
     buzzer_input.neutral = command.neutral;
     ApplyBuzzerTone(buzzer_alert.Update(buzzer_input));
+    // Observe the final state, including a fault from this cycle's CAN send.
+    UpdateOdometry(feedback, snapshot_time_us);
     previous_state = control.GetState();
     ++send_phase;
     UpdateMaximum(g_chassis_debug.cycle_max_us,
@@ -331,6 +389,7 @@ void Chassis_CAN_Rx_Dispatch(FDCAN_HandleTypeDef *hfdcan, FDCAN_RxHeaderTypeDef 
     if (!initialized || hfdcan != &hfdcan2 || buffer == nullptr || header.IdType != FDCAN_STANDARD_ID ||
         header.RxFrameType != FDCAN_DATA_FRAME || header.DataLength != FDCAN_DLC_BYTES_8) return;
     unsigned index;
+    const uint64_t rx_time_us = SYS_Timestamp.Get_Now_Microsecond();
     if (header.Identifier >= 0x201U && header.Identifier <= 0x204U)
     {
         index = header.Identifier - 0x201U;
@@ -343,13 +402,29 @@ void Chassis_CAN_Rx_Dispatch(FDCAN_HandleTypeDef *hfdcan, FDCAN_RxHeaderTypeDef 
         if ((buffer[0] & 0x0fU) != header.Identifier) return;
         steer[index].CAN_RxCpltCallback();
         isr_feedback.dm_position[index] = steer[index].Get_Now_Angle();
+        isr_feedback.dm_omega[index] = steer[index].Get_Now_Omega();
         isr_feedback.dm_status[index] = static_cast<uint8_t>(steer[index].Get_Control_Status());
         index += 4;
     }
     else return;
     isr_feedback.rx_ms[index] = HAL_GetTick();
+    isr_feedback.rx_us[index] = rx_time_us;
     ++isr_feedback.rx_sequence[index];
     isr_feedback.seen[index] = true;
+}
+
+bool Chassis_ReadLocalOdometry(ChassisLocalOdometrySnapshot *snapshot)
+{
+    if (snapshot == nullptr) return false;
+    const uint32_t before = g_local_odometry_snapshot.publication_sequence;
+    if ((before & 1U) != 0U) return false;
+    __DMB();
+    auto *out = reinterpret_cast<unsigned char *>(snapshot);
+    const auto *in = reinterpret_cast<const volatile unsigned char *>(&g_local_odometry_snapshot);
+    for (unsigned i = 0; i < sizeof(*snapshot); ++i) out[i] = in[i];
+    __DMB();
+    return before == g_local_odometry_snapshot.publication_sequence &&
+        snapshot->odometry.timestamp_us != 0U;
 }
 
 void Chassis_Task_Init(void)

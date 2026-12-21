@@ -11,7 +11,7 @@ constexpr float kDriveGearRatio = 3591.0f / 187.0f;
 constexpr float kCurrentScale = 16384.0f / 20.0f;
 constexpr float kLinearLimits[3] = {0.6f, 1.2f, 2.0f}; // translation magnitude, m/s
 constexpr float kYawLimits[3] = {1.0f, 2.0f, 3.0f}; // rad/s
-constexpr float kWheelRadius = 0.05f;
+constexpr float kWheelRadius = 0.0549f;
 constexpr float kWheelOffset = 0.34f; // absolute wheel x and y coordinates, m
 constexpr float kDriveMotorOmegaLimit = 800.0f;
 constexpr unsigned kFieldSwitchChannel = 9; // SWD, CH10 (one-based).
@@ -32,11 +32,13 @@ enum class StopReason : uint8_t
 
 struct Feedback
 {
+    uint64_t rx_us[8]{}; // TIM5 at CAN RX dispatch. Independent of safety HAL ticks.
     uint32_t rx_ms[8]{};
     uint32_t rx_sequence[8]{};
     bool seen[8]{};
     uint8_t dm_status[4]{};
     float dm_position[4]{};
+    float dm_omega[4]{}; // Raw motor coordinates, rad/s.
     float wheel_omega[4]{}; // BSP output shaft rad/s, before multiplying gearbox ratio.
 };
 

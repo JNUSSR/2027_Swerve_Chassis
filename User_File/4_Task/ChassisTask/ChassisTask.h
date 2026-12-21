@@ -4,6 +4,17 @@
 #include "drv_can.h"
 
 #ifdef __cplusplus
+#include "3_Module/Odometry/local_odometry.h"
+
+struct ChassisLocalOdometrySnapshot
+{
+    uint32_t publication_sequence; // Even when stable. Debugger may span updates.
+    uint32_t update_max_us;
+    odometry::Status odometry;
+    imu::Sample imu;
+    odometry::Wheel wheels[4];
+};
+
 extern "C" {
 #endif
 
@@ -62,6 +73,13 @@ struct ChassisDebugStatus
     float dm_target[4];
 };
 extern volatile ChassisDebugStatus g_chassis_debug;
+
+// LiveWatch: g_local_odometry_snapshot. Firmware consumers use the reader below.
+// Write 1 in LiveWatch. Cleared by the next ChassisTask cycle.
+extern volatile uint32_t g_local_odometry_reset_request;
+// Single attempt for a low-priority task. Discard the copy on false (no
+// publication yet or preempted by a writer). Never masks interrupts.
+bool Chassis_ReadLocalOdometry(ChassisLocalOdometrySnapshot *snapshot);
 
 #ifdef __cplusplus
 }

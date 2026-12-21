@@ -159,3 +159,39 @@ if(MINGW)
 endif()
 add_test(NAME xcp_event_gate_tests COMMAND xcp_event_gate_tests)
 set_tests_properties(xcp_event_gate_tests PROPERTIES TIMEOUT 30)
+
+add_library(localization_core STATIC
+    ${REPO_ROOT}/User_File/3_Module/Imu/imu_sample.cpp
+    ${REPO_ROOT}/User_File/3_Module/Imu/bmi088_imu_adapter.cpp
+    ${REPO_ROOT}/User_File/3_Module/Odometry/local_odometry.cpp
+)
+target_include_directories(localization_core PUBLIC ${REPO_ROOT}/User_File)
+add_executable(imu_abstraction_tests
+    imu_abstraction_tests.cpp
+    ${REPO_ROOT}/User_File/3_Module/Odometry/swerve_odometry_parameters.cpp
+    ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_runtime.cpp
+    ${SWERVE_CODEGEN_SOURCES}
+)
+target_include_directories(imu_abstraction_tests PRIVATE
+    ${REPO_ROOT}/User_File/3_Module/Chassis/xcp_off_stubs)
+add_executable(local_odometry_tests
+    local_odometry_tests.cpp
+    ${REPO_ROOT}/User_File/3_Module/Odometry/swerve_odometry_parameters.cpp
+    ${REPO_ROOT}/User_File/3_Module/Chassis/ibus_chassis_control.cpp
+    ${REPO_ROOT}/User_File/3_Module/Chassis/swerve_codegen/SwerveControl_data.cpp
+)
+target_include_directories(local_odometry_tests PRIVATE
+    ${REPO_ROOT}/User_File/3_Module/Chassis/xcp_off_stubs)
+foreach(_localization_target localization_core imu_abstraction_tests local_odometry_tests)
+    if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(${_localization_target} PRIVATE -Wall -Wextra -UNDEBUG)
+    endif()
+endforeach()
+foreach(_localization_test imu_abstraction_tests local_odometry_tests)
+    target_link_libraries(${_localization_test} PRIVATE localization_core)
+    if(MINGW)
+        target_link_options(${_localization_test} PRIVATE -static)
+    endif()
+    add_test(NAME ${_localization_test} COMMAND ${_localization_test})
+    set_tests_properties(${_localization_test} PROPERTIES TIMEOUT 30)
+endforeach()

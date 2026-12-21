@@ -128,7 +128,7 @@ static void TestCombinedSpeedLimit()
         {
             const double wheel_speed = std::hypot(static_cast<double>(body_twist[0]) - body_twist[2] * y,
                 static_cast<double>(body_twist[1]) + body_twist[2] * x);
-            const double shaft_speed = wheel_speed / 0.05 * (3591.0 / 187.0);
+            const double shaft_speed = wheel_speed / static_cast<double>(chassis::kWheelRadius) * (3591.0 / 187.0);
             CHECK(shaft_speed <= 800.0);
         }
     }
